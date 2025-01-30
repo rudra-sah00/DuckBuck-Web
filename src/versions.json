@@ -1,0 +1,58 @@
+{
+    "currentStatus": {
+      "phase": "Development",
+      "status": "in-progress",
+      "lastUpdated": "2024-03-19T10:00:00Z"
+    },
+    "versions": [
+      {
+        "name": "v1.0",
+        "status": "in-progress",
+        "phase": "Development",
+        "changes": [
+          "Initial setup",
+          "Core functionality implementation",
+          "Basic UI components"
+        ],
+        "startDate": "2024-03-01T00:00:00Z",
+        "estimatedCompletion": "2024-04-15T00:00:00Z",
+        "progress": 65
+      },
+      {
+        "name": "v0.3",
+        "status": "completed",
+        "phase": "Beta Testing",
+        "changes": [
+          "User feedback integration",
+          "Performance improvements",
+          "Bug fixes"
+        ],
+        "completionDate": "2024-02-28T00:00:00Z",
+        "progress": 100
+      },
+      {
+        "name": "v0.2",
+        "status": "completed",
+        "phase": "Alpha Testing",
+        "changes": [
+          "Feature implementation",
+          "Initial testing phase",
+          "Documentation updates"
+        ],
+        "completionDate": "2024-01-15T00:00:00Z",
+        "progress": 100
+      },
+      {
+        "name": "v0.1",
+        "status": "completed",
+        "phase": "Planning",
+        "changes": [
+          "Project planning",
+          "Architecture design",
+          "Initial prototypes"
+        ],
+        "completionDate": "2023-12-01T00:00:00Z",
+        "progress": 100
+      }
+    ]
+  }
