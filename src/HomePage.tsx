@@ -4,7 +4,7 @@ import Features from "./components/Features";
 import Hero from "./components/Hero";
 import HowItWorks from "./components/HowItWorks";
 import Reviews from "./components/Reviews";
-import Testimonials from "./components/Testimonials";
+import Testimonials from "./components/ReviewCarousel";
 
 const HomePage = () => {
   return (
