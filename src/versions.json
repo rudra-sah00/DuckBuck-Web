@@ -16,7 +16,28 @@
         ],
         "startDate": "2024-03-01T00:00:00Z",
         "estimatedCompletion": "2024-04-15T00:00:00Z",
-        "progress": 65
+        "progress": 65,
+        "details": {
+          "features": [
+            "Voice message recording and playback functionality",
+            "Real-time message delivery system",
+            "User authentication and profile management",
+            "End-to-end encryption for messages",
+            "Group chat capabilities"
+          ],
+          "improvements": [
+            "Enhanced UI/UX design system",
+            "Optimized voice compression algorithm",
+            "Better network handling and offline support",
+            "Improved battery efficiency"
+          ],
+          "bugFixes": [
+            "Fixed audio quality issues in noisy environments",
+            "Resolved message delivery delays",
+            "Fixed authentication token refresh mechanism",
+            "Addressed background processing issues"
+          ]
+        }
       },
       {
         "name": "v0.3",
@@ -27,8 +48,29 @@
           "Performance improvements",
           "Bug fixes"
         ],
+        "startDate": "2024-02-01T00:00:00Z",
         "completionDate": "2024-02-28T00:00:00Z",
-        "progress": 100
+        "progress": 100,
+        "details": {
+          "features": [
+            "Beta testing program implementation",
+            "User feedback system",
+            "Analytics integration",
+            "Performance monitoring tools"
+          ],
+          "improvements": [
+            "Reduced app size by 30%",
+            "Faster message loading times",
+            "Better error handling and reporting",
+            "Enhanced crash reporting system"
+          ],
+          "bugFixes": [
+            "Fixed memory leaks in voice processing",
+            "Resolved UI rendering issues",
+            "Fixed notification delivery problems",
+            "Addressed user reported crashes"
+          ]
+        }
       },
       {
         "name": "v0.2",
@@ -39,8 +81,29 @@
           "Initial testing phase",
           "Documentation updates"
         ],
+        "startDate": "2024-01-01T00:00:00Z",
         "completionDate": "2024-01-15T00:00:00Z",
-        "progress": 100
+        "progress": 100,
+        "details": {
+          "features": [
+            "Basic voice recording implementation",
+            "Simple user authentication",
+            "Message history storage",
+            "Basic UI components library"
+          ],
+          "improvements": [
+            "Initial performance optimizations",
+            "Basic error handling",
+            "Documentation structure",
+            "Development workflow setup"
+          ],
+          "bugFixes": [
+            "Fixed basic recording issues",
+            "Resolved authentication flows",
+            "Fixed data persistence problems",
+            "Addressed initial UI bugs"
+          ]
+        }
       },
       {
         "name": "v0.1",
@@ -51,8 +114,29 @@
           "Architecture design",
           "Initial prototypes"
         ],
+        "startDate": "2023-11-15T00:00:00Z",
         "completionDate": "2023-12-01T00:00:00Z",
-        "progress": 100
+        "progress": 100,
+        "details": {
+          "features": [
+            "Project structure planning",
+            "Technology stack selection",
+            "Basic architecture design",
+            "Initial wireframes"
+          ],
+          "improvements": [
+            "Development environment setup",
+            "CI/CD pipeline planning",
+            "Code style guidelines",
+            "Project documentation setup"
+          ],
+          "bugFixes": [
+            "Initial environment issues resolved",
+            "Fixed development setup problems",
+            "Addressed tooling configuration issues",
+            "Fixed initial build process"
+          ]
+        }
       }
     ]
   }
