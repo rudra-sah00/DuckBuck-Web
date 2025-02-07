@@ -16,8 +16,7 @@ interface Review {
 export default function ReviewCarousel() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const topRowControls = useAnimation();
-  const bottomRowControls = useAnimation();
+  const controls = useAnimation();
 
   useEffect(() => {
     const reviewsRef = ref(database, 'reviews');
@@ -38,65 +37,47 @@ export default function ReviewCarousel() {
   }, []);
 
   useEffect(() => {
-    const startAnimation = async () => {
-      await Promise.all([
-        topRowControls.start({
-          x: ["0%", "-100%"],
-          transition: {
-            x: {
-              duration: 30,
-              ease: "linear",
-              repeat: Infinity,
-            }
-          }
-        }),
-        bottomRowControls.start({
-          x: ["-100%", "0%"],
-          transition: {
-            x: {
-              duration: 30,
-              ease: "linear",
-              repeat: Infinity,
-            }
-          }
-        })
-      ]);
-    };
-
     if (!hoveredCard) {
-      startAnimation();
+      controls.start({
+        x: "-50%",
+        transition: {
+          x: {
+            duration: 20,
+            ease: "linear",
+            repeat: Infinity,
+            repeatType: "loop",
+          }
+        }
+      });
+    } else {
+      // This will pause the animation at its current position
+      controls.stop();
     }
-  }, [hoveredCard, topRowControls, bottomRowControls]);
+  }, [hoveredCard, controls]);
 
   const ReviewCard = ({ review }: { review: Review }) => (
     <motion.div
       className="flex-shrink-0 w-[300px] sm:w-[350px] mx-3"
       whileHover={{ 
         scale: 1.05,
-        transition: { duration: 0.2 }
+        transition: { duration: 0.3, ease: "easeOut" }
       }}
-      onHoverStart={() => {
-        setHoveredCard(review.id);
-        topRowControls.stop();
-        bottomRowControls.stop();
-      }}
-      onHoverEnd={() => {
-        setHoveredCard(null);
-      }}
+      onHoverStart={() => setHoveredCard(review.id)}
+      onHoverEnd={() => setHoveredCard(null)}
     >
-      <div className="h-full bg-gradient-to-br from-purple-900/30 to-purple-900/10 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6 shadow-lg hover:shadow-purple-500/10 transition-all duration-300">
+      <div className="h-full glass border-border/50 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
         <div className="flex items-center mb-4">
           <div className="relative">
             <img
               src={review.userPhoto}
               alt={review.userName}
-              className="w-12 h-12 rounded-full object-cover border-2 border-purple-500/30"
+              className="w-12 h-12 rounded-full object-cover"
             />
-            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-500/20 to-transparent"></div>
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/20 to-transparent"></div>
           </div>
           <div className="ml-3 flex-1">
-            <h3 className="font-semibold text-white truncate">{review.userName}</h3>
-            <div className="flex items-center space-x-2 text-sm text-gray-400">
+            <h3 className="font-semibold truncate">{review.userName}</h3>
+            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
               <Calendar className="w-4 h-4" />
               <span>{new Date(review.timestamp).toLocaleDateString()}</span>
             </div>
@@ -105,50 +86,39 @@ export default function ReviewCarousel() {
             {[...Array(review.rating)].map((_, i) => (
               <Star
                 key={i}
-                className="w-5 h-5 text-yellow-400 fill-current drop-shadow-glow"
+                className="w-5 h-5 text-yellow-400 fill-current"
               />
             ))}
           </div>
         </div>
         <div className="relative">
-          <p className="text-gray-300 line-clamp-3 hover:line-clamp-none transition-all duration-300">
+          <p className="text-muted-foreground line-clamp-3 hover:line-clamp-none transition-all duration-300">
             {review.review}
           </p>
           {!hoveredCard && (
-            <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-purple-900/30 to-transparent"></div>
+            <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-background to-transparent"></div>
           )}
         </div>
       </div>
     </motion.div>
   );
 
-  const duplicatedReviews = [...reviews, ...reviews, ...reviews];
+  const duplicatedReviews = [...reviews, ...reviews];
 
   return (
     <div className="relative overflow-hidden py-12">
       {/* Gradient Overlays */}
-      <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-black to-transparent z-10"></div>
-      <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-black to-transparent z-10"></div>
+      <div className="absolute left-0 top-0 bottom-0 w-40 bg-gradient-to-r from-background via-background/80 to-transparent z-10"></div>
+      <div className="absolute right-0 top-0 bottom-0 w-40 bg-gradient-to-l from-background via-background/80 to-transparent z-10"></div>
 
-      {/* Top Row - Left to Right */}
+      {/* Single Row Animation */}
       <motion.div
-        className="flex mb-8 select-none"
-        animate={topRowControls}
+        className="flex select-none"
+        animate={controls}
+        style={{ x: "0%" }}
       >
         <div className="flex">
           {duplicatedReviews.map((review, index) => (
-            <ReviewCard key={`${review.id}-${index}`} review={review} />
-          ))}
-        </div>
-      </motion.div>
-
-      {/* Bottom Row - Right to Left */}
-      <motion.div
-        className="flex select-none"
-        animate={bottomRowControls}
-      >
-        <div className="flex">
-          {[...duplicatedReviews].reverse().map((review, index) => (
             <ReviewCard key={`${review.id}-${index}`} review={review} />
           ))}
         </div>
