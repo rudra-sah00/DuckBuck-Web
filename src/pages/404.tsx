@@ -9,9 +9,11 @@ export default function NotFound() {
     <div className="w-screen h-screen bg-black relative">
       {/* Full-screen Spline Model */}
       <Spline 
-        scene="https://prod.spline.design/WnTeMAR0cVZX9gyq/scene.splinecode"
+        scene="https://prod.spline.design/fIBteqSVXVReEXUJ/scene.splinecode"
         className="w-full h-full"
       />
+      {/* Black Box Overlay */}
+      <div className="absolute bottom-4 right-4 w-36 h-12 bg-black/100 rounded-lg z-10"></div>
 
       {/* Home Button */}
       <button

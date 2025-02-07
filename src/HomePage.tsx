@@ -1,8 +1,7 @@
 import React from "react";
-import { Helmet } from "react-helmet"; // Import Helmet to manage the head
-import Features from "./components/Features";
-import Hero from "./components/Hero";
-import HowItWorks from "./components/HowItWorks";
+import { Helmet } from "react-helmet-async"; // Import Helmet to manage the head
+import Features from "./components/features/Features";
+import Hero from "./components/Hero"; 
 import Reviews from "./components/Reviews";
 import Testimonials from "./components/ReviewCarousel";
 
@@ -22,7 +21,6 @@ const HomePage = () => {
           property="og:description"
           content="DuckBuck allows you to send voice messages instantly, bridging the communication gap worldwide."
         />
-        <meta property="og:image" content="URL_TO_YOUR_IMAGE" /> {/* Replace with actual image URL */}
         <meta property="og:url" content="https://www.duckbuck.app" /> {/* Replace with actual URL */}
       </Helmet>
 
@@ -36,11 +34,6 @@ const HomePage = () => {
         {/* Features Section */}
         <section id="features">
           <Features />
-        </section>
-
-        {/* How It Works Section */}
-        <section id="how-it-works">
-          <HowItWorks />
         </section>
 
         {/* Testimonials Section */}

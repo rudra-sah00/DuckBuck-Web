@@ -18,10 +18,11 @@
     "date-fns": "^4.1.0",
     "firebase": "^11.2.0",
     "framer-motion": "^12.0.6",
+    "gsap": "^3.12.7",
     "lucide-react": "^0.344.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-helmet": "^6.1.0",
+    "react-helmet-async": "^2.0.5",
     "react-intersection-observer": "^9.15.1",
     "react-router-dom": "^7.1.3"
   },

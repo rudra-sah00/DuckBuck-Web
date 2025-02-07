@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Download, Globe, MessageCircle, Users } from 'lucide-react';
 
 export default function Hero() {
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 700);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 700);
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -14,8 +14,10 @@ export default function Hero() {
     const handleScroll = () => {
       setScrollY(window.scrollY);
     };
+
     window.addEventListener('resize', handleResize);
     window.addEventListener('scroll', handleScroll);
+
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
@@ -78,7 +80,6 @@ export default function Hero() {
         )}
       </div>
 
-      {/* Bottom Content */}
       <div className="relative z-30 w-full bg-black/40 backdrop-blur-xl border-t border-white/10 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 opacity-0 animate-fadeIn animation-delay-400">
