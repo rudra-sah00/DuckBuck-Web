@@ -164,6 +164,7 @@ export default function Reviews() {
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
         >
+<<<<<<< HEAD
           <motion.h2 
             className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-6"
             animate={{
@@ -184,6 +185,12 @@ export default function Reviews() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
           >
+=======
+          <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-6">
+            Share Your Experience
+          </h2>
+          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+>>>>>>> origin/main
             Let us know what you think about DuckBuck
           </motion.p>
         </motion.div>
@@ -220,6 +227,7 @@ export default function Reviews() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={handleSignOut}
+<<<<<<< HEAD
                   disabled={isAuthLoading}
                   className={`px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white 
                              transition-all duration-300 border border-white/10 relative overflow-hidden 
@@ -235,6 +243,11 @@ export default function Reviews() {
                   ) : (
                     'Sign Out'
                   )}
+=======
+                  className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-300 border border-white/10"
+                >
+                  Sign Out
+>>>>>>> origin/main
                 </motion.button>
               </div>
             </motion.div>
@@ -243,6 +256,7 @@ export default function Reviews() {
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleSignIn}
+<<<<<<< HEAD
               disabled={isAuthLoading}
               className={`w-full p-4 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white 
                          flex items-center justify-center space-x-3 transform-gpu transition-all duration-300
@@ -263,6 +277,15 @@ export default function Reviews() {
                   <span>Sign in with Google to Review</span>
                 </>
               )}
+=======
+              className="w-full p-4 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white 
+                         flex items-center justify-center space-x-3 transform-gpu transition-all duration-300
+                         hover:shadow-lg hover:shadow-purple-500/25 relative group"
+            >
+              <div className="absolute inset-0 rounded-2xl bg-white/10 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+              <LogIn className="w-5 h-5" />
+              <span>Sign in with Google to Review</span>
+>>>>>>> origin/main
             </motion.button>
           )}
         </div>
@@ -373,13 +396,22 @@ export default function Reviews() {
               type="submit"
               disabled={isSubmitting}
               className={`w-full py-4 rounded-2xl font-semibold transition-all duration-300 
+<<<<<<< HEAD
                          transform-gpu relative group overflow-hidden ${isSubmitting ? 'opacity-75 cursor-not-allowed' : 'hover:shadow-lg hover:shadow-purple-500/25'}`}
+=======
+                         transform-gpu relative group ${
+                isSubmitting 
+                  ? 'opacity-75 cursor-not-allowed' 
+                  : 'hover:shadow-lg hover:shadow-purple-500/25'
+              }`}
+>>>>>>> origin/main
               style={{
                 background: "linear-gradient(135deg, #9333EA 0%, #E11D48 100%)"
               }}
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
             >
+<<<<<<< HEAD
               <motion.div
                 className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-20 transition-opacity"
                 initial={{ x: "-100%" }}
@@ -400,14 +432,27 @@ export default function Reviews() {
                   </motion.div>
                 ) : (
                   isEditMode ? 'Update Review' : 'Submit Review'
+=======
+              <div className="absolute inset-0 rounded-2xl bg-white/20 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+              <span className="relative z-10 flex items-center justify-center space-x-2 text-white">
+                {isSubmitting ? (
+                  <Loader className="w-5 h-5 animate-spin" />
+                ) : (
+                  'Submit Review'
+>>>>>>> origin/main
                 )}
               </span>
             </motion.button>
           </motion.form>
         )}
 
+<<<<<<< HEAD
         {/* Thank You Message with Edit Option */}
         {user && hasReviewed && !isEditMode && (
+=======
+        {/* Thank You Message */}
+        {user && hasReviewed && (
+>>>>>>> origin/main
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -425,6 +470,7 @@ export default function Reviews() {
               className="relative z-10"
             >
               <h3 className="text-2xl font-bold text-white mb-2">Thank You! 🎉</h3>
+<<<<<<< HEAD
               <p className="text-gray-300 mb-6">Your feedback helps us improve DuckBuck for everyone.</p>
               <motion.button
                 onClick={handleEdit}
@@ -435,6 +481,9 @@ export default function Reviews() {
               >
                 Edit Review
               </motion.button>
+=======
+              <p className="text-gray-300">Your feedback helps us improve DuckBuck for everyone.</p>
+>>>>>>> origin/main
             </motion.div>
           </motion.div>
         )}
