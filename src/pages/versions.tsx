@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
-<<<<<<< HEAD
 import { Helmet } from 'react-helmet-async';
-=======
-import { Helmet } from 'react-helmet';
->>>>>>> origin/main
 import { Timer, Check, ArrowUp, GitBranch, X, ChevronRight, Calendar, Code } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import versionData from '../versions.json';

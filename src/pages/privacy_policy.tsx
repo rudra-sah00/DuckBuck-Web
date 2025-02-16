@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-<<<<<<< HEAD
 import { Helmet } from 'react-helmet-async';
-=======
-import { Helmet } from 'react-helmet';
->>>>>>> origin/main
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Shield, Lock, UserCheck, Bell, Search, ArrowUp,
