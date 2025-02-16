@@ -13,9 +13,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '18'  # Use the correct Node.js version for your project
+          node-version: '18'
 
-      # Cache Node modules (optional but improves speed)
+      # Cache Node modules
       - name: Cache Node modules
         uses: actions/cache@v3
         with:
@@ -25,9 +25,10 @@ jobs:
             ${{ runner.os }}-node-modules-
 
       # Install dependencies
-      - run: npm install
+      - name: Install Dependencies
+        run: npm ci
 
-      # Run the build script
+      # Build the project with environment variables
       - name: Build
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
@@ -40,7 +41,8 @@ jobs:
         run: npm run build
 
       # Deploy to Firebase
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Deploy to Firebase
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DUCKBUCK_0 }}
