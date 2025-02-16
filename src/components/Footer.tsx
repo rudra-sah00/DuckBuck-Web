@@ -1,13 +1,8 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-<<<<<<< HEAD
 import { Instagram, Twitter, MapPin, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-=======
-import { Instagram, Twitter, MapPin } from 'lucide-react';
-import { motion } from 'framer-motion';
->>>>>>> origin/main
 
 export default function Footer() {
   const navigate = useNavigate();
