@@ -8,21 +8,26 @@ interface LoadingScreenProps {
 
 export default function LoadingScreen({ onLoadComplete }: LoadingScreenProps) {
   const [isSplineLoaded, setIsSplineLoaded] = useState(false);
+  const [splineError, setSplineError] = useState(false);
 
   useEffect(() => {
-    // Simulate minimum loading time
     const minLoadingTime = setTimeout(() => {
-      if (isSplineLoaded) {
+      if (isSplineLoaded || splineError) {
         onLoadComplete();
       }
-    }, 2000); // Minimum 2 seconds of loading screen
+    }, 2000);
 
-    return () => clearTimeout(minLoadingTime);
-  }, [isSplineLoaded, onLoadComplete]);
+    const fallbackTimer = setTimeout(() => {
+      if (!isSplineLoaded) {
+        setSplineError(true);
+      }
+    }, 5000);
 
-  function onSplineLoad() {
-    setIsSplineLoaded(true);
-  }
+    return () => {
+      clearTimeout(minLoadingTime);
+      clearTimeout(fallbackTimer);
+    };
+  }, [isSplineLoaded, splineError, onLoadComplete]);
 
   return (
     <AnimatePresence>
@@ -32,58 +37,13 @@ export default function LoadingScreen({ onLoadComplete }: LoadingScreenProps) {
         className="fixed inset-0 z-50 bg-black flex items-center justify-center"
       >
         <div className="w-full h-full max-w-3xl max-h-[80vh] relative">
-          <Spline
-            scene="/assets/scene.splinecode"
-            onLoad={onSplineLoad}
-          />
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="absolute bottom-10 left-1/2 -translate-x-1/2"
-          >
-            <div className="flex flex-col items-center gap-4">
-              <div className="text-white text-xl font-medium">Loading DuckBuck</div>
-              <div className="flex gap-2">
-                <motion.div
-                  className="w-3 h-3 rounded-full bg-purple-500"
-                  animate={{
-                    scale: [1, 1.2, 1],
-                    opacity: [1, 0.5, 1],
-                  }}
-                  transition={{
-                    duration: 1,
-                    repeat: Infinity,
-                    delay: 0,
-                  }}
-                />
-                <motion.div
-                  className="w-3 h-3 rounded-full bg-purple-500"
-                  animate={{
-                    scale: [1, 1.2, 1],
-                    opacity: [1, 0.5, 1],
-                  }}
-                  transition={{
-                    duration: 1,
-                    repeat: Infinity,
-                    delay: 0.2,
-                  }}
-                />
-                <motion.div
-                  className="w-3 h-3 rounded-full bg-purple-500"
-                  animate={{
-                    scale: [1, 1.2, 1],
-                    opacity: [1, 0.5, 1],
-                  }}
-                  transition={{
-                    duration: 1,
-                    repeat: Infinity,
-                    delay: 0.4,
-                  }}
-                />
-              </div>
-            </div>
-          </motion.div>
+          {!splineError && (
+            <Spline
+              scene="/scene.splinecode"
+              onLoad={() => setIsSplineLoaded(true)}
+              onError={() => setSplineError(true)}
+            />
+          )}
         </div>
       </motion.div>
     </AnimatePresence>

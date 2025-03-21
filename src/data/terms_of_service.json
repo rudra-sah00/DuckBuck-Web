@@ -1,0 +1,34 @@
+{
+  "sections": [
+    {
+      "id": "voice_streaming",
+      "title": "Voice Streaming Terms",
+      "icon": "Radio",
+      "content": "By using DuckBuck's voice streaming:\n\n• You agree to responsible use of auto-connecting features\n• Understand that voice streams are real-time and temporary\n• Accept proximity-based connection protocols\n• Will not abuse the auto-connect feature\n• Agree to respect channel etiquette\n• Understand battery and data usage implications"
+    },
+    {
+      "id": "usage_rules",
+      "title": "Usage Guidelines",
+      "icon": "AlertCircle",
+      "content": "Voice streaming rules:\n\n• No broadcasting of inappropriate content\n• Respect quiet hours and user preferences\n• Maintain appropriate stream duration\n• No unauthorized recording of streams\n• Proper channel switching etiquette\n• Group communication guidelines"
+    },
+    {
+      "id": "connectivity",
+      "title": "Connection Terms",
+      "icon": "Wifi",
+      "content": "Connection requirements:\n\n• Stable internet connection required\n• Proximity limitations apply\n• Automatic reconnection acceptance\n• Background operation permissions\n• Network switching handling\n• Emergency disconnect procedures"
+    },
+    {
+      "id": "groups",
+      "title": "Group Communication",
+      "icon": "Users",
+      "content": "Group streaming rules:\n\n• Group size limitations\n• Channel management responsibilities\n• Group admin controls\n• Member removal policies\n• Stream priority settings\n• Cross-channel communication"
+    },
+    {
+      "id": "safety",
+      "title": "Safety Guidelines",
+      "icon": "Shield",
+      "content": "Safety measures:\n\n• Emergency channel protocols\n• Report abuse mechanisms\n• Block user capabilities\n• Range restriction settings\n• Volume control requirements\n• Health and safety guidelines"
+    }
+  ]
+}

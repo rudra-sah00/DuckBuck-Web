@@ -6,103 +6,11 @@ import {
 } from 'lucide-react';
 import { useInView } from 'react-intersection-observer';
 
-const sections = [
-  {
-    icon: <Shield className="w-6 h-6" />,
-    title: "Terms of Use",
-    content: `Welcome to DuckBuck! These Terms of Service govern your access to and use of DuckBuck's voice messaging application, website, and services. By accessing or using our services, you agree to be bound by these terms. If you disagree with any part of these terms, you may not access our services.
+// At the top of the file, add:
+import termsData from '../data/terms_of_service.json';
 
-    Age Restriction: DuckBuck's services are not intended for users under 13 years of age. By using our services, you represent that you are at least 13 years old. If we discover that a person under 13 has created an account, we will immediately terminate that account.`
-  },
-  {
-    icon: <Users className="w-6 h-6" />,
-    title: "User Accounts & Privacy",
-    content: `Account Creation: To use DuckBuck, you must create an account using valid credentials. You are responsible for:
-    • Maintaining the security of your account credentials
-    • All activities that occur under your account
-    • Immediately notifying us of any unauthorized access
-    • Ensuring your account information is accurate and up-to-date
-
-    Privacy: We take your privacy seriously. All voice messages and personal data are handled according to our Privacy Policy. You agree that:
-    • Voice messages are encrypted during transmission
-    • We do not store messages longer than necessary
-    • You will not attempt to breach other users' privacy`
-  },
-  {
-    icon: <MessageSquare className="w-6 h-6" />,
-    title: "Voice Messaging Rules",
-    content: `Content Guidelines: When using DuckBuck's voice messaging features, you agree not to:
-    • Send harmful, offensive, or inappropriate content
-    • Harass, bully, or intimidate other users
-    • Impersonate others or provide false information
-    • Share content that violates intellectual property rights
-    • Distribute spam or malicious content
-    
-    Message Retention: Voice messages are temporarily stored for delivery purposes only. Users should:
-    • Not rely on our service for permanent message storage
-    • Download important messages when necessary
-    • Understand that messages may be automatically deleted after delivery`
-  },
-  {
-    icon: <Bell className="w-6 h-6" />,
-    title: "Notifications & Communication",
-    content: `You agree to receive communications from DuckBuck including:
-    • Service updates and announcements
-    • Security alerts and warnings
-    • Account-related notifications
-    • Feature updates and changes
-    
-    You can manage notification preferences through your account settings.`
-  },
-  {
-    icon: <Ban className="w-6 h-6" />,
-    title: "Prohibited Activities",
-    content: `Users are strictly prohibited from:
-    • Using the service for any illegal purposes
-    • Attempting to breach our security measures
-    • Reverse engineering our application
-    • Selling or transferring account access
-    • Creating multiple accounts for malicious purposes
-    • Uploading malware or harmful code
-    • Interfering with other users' experience
-    
-    Violation of these terms may result in immediate account termination.`
-  },
-  {
-    icon: <Globe className="w-6 h-6" />,
-    title: "International Use",
-    content: `DuckBuck is available globally, but users must comply with:
-    • Local laws and regulations
-    • Data protection requirements
-    • Age restrictions in their jurisdiction
-    • Export control laws
-    
-    We reserve the right to restrict service access in certain regions.`
-  },
-  {
-    icon: <Clock className="w-6 h-6" />,
-    title: "Service Availability",
-    content: `While we strive for 24/7 availability:
-    • We do not guarantee uninterrupted service
-    • Maintenance windows may affect availability
-    • Force majeure events may disrupt service
-    • We reserve the right to modify or terminate services
-    
-    Users will be notified of significant changes or planned maintenance.`
-  },
-  {
-    icon: <Heart className="w-6 h-6" />,
-    title: "Community Guidelines",
-    content: `To maintain a positive community, users should:
-    • Respect other users' privacy and rights
-    • Report inappropriate content
-    • Use appropriate language
-    • Avoid sharing sensitive personal information
-    • Help maintain a safe environment for all users
-    
-    We reserve the right to suspend accounts that violate these guidelines.`
-  }
-];
+// Replace the existing sections constant with:
+const sections = termsData.sections;
 
 export default function TermsOfService() {
   const [searchTerm, setSearchTerm] = useState('');

@@ -1,0 +1,34 @@
+{
+  "sections": [
+    {
+      "id": "collection",
+      "title": "Information We Collect",
+      "icon": "Database",
+      "content": "DuckBuck collects the following data:\n\nVoice Stream Data:\n• Real-time voice transmission data\n• Connection timestamps\n• Channel/frequency preferences\n• Group participation records\n\nDevice Information:\n• Device ID and type\n• Network connection status\n• Location data (optional)\n• Proximity to other users\n\nUser Data:\n• Username and profile\n• Contact list (optional)\n• Group memberships\n• Voice activity patterns"
+    },
+    {
+      "id": "streaming",
+      "title": "Voice Streaming",
+      "icon": "Radio",
+      "content": "Our voice streaming protocol:\n\n• Instant voice transmission using WebRTC\n• Peer-to-peer connection prioritization\n• Automatic channel switching based on proximity\n• Background voice stream management\n• Battery optimization techniques\n• Automatic connection recovery"
+    },
+    {
+      "id": "security",
+      "title": "Stream Security",
+      "icon": "Shield",
+      "content": "Security measures:\n\n• End-to-end encrypted voice streams\n• Secure channel creation\n• Private group authentication\n• Proximity verification\n• Anti-spoofing protection\n• Real-time security monitoring"
+    },
+    {
+      "id": "location",
+      "title": "Location Services",
+      "icon": "MapPin",
+      "content": "Location usage:\n\n• Proximity-based connections\n• Group discovery features\n• Range optimization\n• Local peer detection\n• Emergency location sharing\n• Geographic restrictions compliance"
+    },
+    {
+      "id": "data_usage",
+      "title": "Data Usage",
+      "icon": "Activity",
+      "content": "Bandwidth and data:\n\n• Optimized voice compression\n• Adaptive quality settings\n• Data usage monitoring\n• Offline mode capabilities\n• Cache management\n• Network optimization"
+    }
+  ]
+}

@@ -93,8 +93,8 @@ export default function ContactUs() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-white">Email</h3>
-                  <a href="mailto:contact@duckbuck.in" className="text-gray-400 hover:text-white transition-colors">
-                    contact@duckbuck.in
+                  <a href="mailto:contact@duckbuck.app" className="text-gray-400 hover:text-white transition-colors">
+                    contact@duckbuck.app
                   </a>
                 </div>
               </motion.div>
