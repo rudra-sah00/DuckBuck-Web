@@ -1,34 +1,220 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { motion, useAnimationFrame } from 'framer-motion';
+import { Download, Globe, Users } from 'lucide-react';
 import Spline from '@splinetool/react-spline';
-import { motion } from 'framer-motion';
-import { Download, Globe, MessageCircle, Users } from 'lucide-react';
+
+// Optimized wave background with reduced elements for better performance
+const WaveBackground = () => {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [clicked, setClicked] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  // Throttle mouse move for better performance
+  useEffect(() => {
+    let lastUpdate = 0;
+    const throttleDelay = 16; // ~60fps
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      const now = Date.now();
+      if (now - lastUpdate > throttleDelay) {
+        setMousePosition({ x: e.clientX, y: e.clientY });
+        lastUpdate = now;
+      }
+    };
+    
+    const handleClick = () => {
+      setClicked(true);
+      setTimeout(() => setClicked(false), 800);
+    };
+    
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('click', handleClick);
+    
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('click', handleClick);
+    };
+  }, []);
+
+  // Reduced number of elements for better performance
+  const waveRows = 8; // Reduced from 12
+  const wavesPerRow = 30; // Reduced from 40
+  
+  return (
+    <div 
+      className="fixed inset-0 overflow-hidden bg-black" 
+      style={{ zIndex: 1 }} 
+      ref={containerRef}
+    >
+      {/* Subtle gradient overlay with will-change optimization */}
+      <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-transparent" 
+           style={{ 
+             backgroundPosition: `${mousePosition.x}px ${mousePosition.y}px`,
+             backgroundSize: '100% 100%',
+             transition: 'background-position 0.5s ease-out',
+             willChange: 'background-position'
+           }} 
+      />
+      
+      {/* Wave rows - optimized with fewer elements */}
+      {Array.from({ length: waveRows }).map((_, rowIndex) => {
+        const yPosition = (100 / (waveRows + 1)) * (rowIndex + 1);
+        
+        return (
+          <div 
+            key={`wave-row-${rowIndex}`} 
+            className="absolute left-0 right-0 flex justify-between"
+            style={{ top: `${yPosition}%` }}
+          >
+            {Array.from({ length: wavesPerRow }).map((_, waveIndex) => {
+              // Calculate distance from mouse - optimized calculation
+              const getDistanceFromMouse = () => {
+                if (!containerRef.current) return 1000;
+                
+                const rect = containerRef.current.getBoundingClientRect();
+                const waveX = rect.left + (rect.width * (waveIndex + 0.5) / wavesPerRow);
+                const waveY = rect.top + (rect.height * yPosition / 100);
+                
+                // Use approximation for better performance
+                const dx = mousePosition.x - waveX;
+                const dy = mousePosition.y - waveY;
+                // Faster approximation of distance
+                return Math.abs(dx) + Math.abs(dy);
+              };
+              
+              const distance = getDistanceFromMouse();
+              const isNearMouse = distance < 150;
+              
+              // Calculate wave height based on mouse position and row
+              const getWaveHeight = () => {
+                const baseHeight = 1 + (rowIndex % 3);
+                
+                if (isNearMouse) {
+                  const factor = 1 - (distance / 150);
+                  return baseHeight + (factor * 15);
+                }
+                
+                return baseHeight;
+              };
+              
+              return (
+                <motion.div
+                  key={`wave-${rowIndex}-${waveIndex}`}
+                  className="bg-gradient-to-b from-purple-500/20 to-pink-500/20"
+                  style={{
+                    width: '2px',
+                    height: `${getWaveHeight()}px`,
+                    marginTop: '-0.5px',
+                    borderRadius: '1px',
+                    willChange: isNearMouse ? 'height, opacity' : 'auto'
+                  }}
+                  animate={{
+                    height: getWaveHeight(),
+                    opacity: isNearMouse ? 0.8 : 0.2 + (rowIndex % 3) * 0.1,
+                    backgroundColor: isNearMouse ? 'rgba(236, 72, 153, 0.4)' : undefined,
+                  }}
+                  transition={{ 
+                    duration: 0.3, 
+                    ease: "easeOut",
+                    // Only animate if near mouse for better performance
+                    height: { duration: isNearMouse ? 0.3 : 0 }
+                  }}
+                />
+              );
+            })}
+          </div>
+        );
+      })}
+      
+      {/* Click ripple effect - only render when needed */}
+      {clicked && (
+        <motion.div
+          className="absolute rounded-full border-2 border-pink-500/30 pointer-events-none"
+          style={{
+            left: mousePosition.x,
+            top: mousePosition.y,
+            translateX: '-50%',
+            translateY: '-50%',
+            willChange: 'width, height, opacity'
+          }}
+          initial={{ width: 0, height: 0, opacity: 1 }}
+          animate={{ width: 300, height: 300, opacity: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        />
+      )}
+      
+      {/* Optimized cursor glow */}
+      <motion.div
+        className="absolute w-[100px] h-[100px] rounded-full bg-gradient-radial from-pink-500/10 to-transparent pointer-events-none"
+        style={{
+          mixBlendMode: 'plus-lighter',
+          willChange: 'transform'
+        }}
+        animate={{
+          left: mousePosition.x - 50,
+          top: mousePosition.y - 50,
+        }}
+        transition={{ 
+          duration: 0.1,
+          ease: "linear"
+        }}
+      />
+    </div>
+  );
+};
+
+// Flowing color text component with much slower animation
+const FlowingColorText = ({ text, className }: { text: string, className?: string }) => {
+  const [colorOffset, setColorOffset] = useState(0);
+  const speed = 0.05; // Much slower speed (reduced from 0.5)
+  
+  // Use animation frame for smooth animation
+  useAnimationFrame((time) => {
+    setColorOffset((time * speed) % 360);
+  });
+  
+  return (
+    <span 
+      className={`${className || ''} inline-block relative overflow-hidden`}
+      style={{ 
+        backgroundImage: `linear-gradient(90deg, 
+          hsl(${colorOffset}, 100%, 65%), 
+          hsl(${(colorOffset + 30) % 360}, 100%, 65%), 
+          hsl(${(colorOffset + 60) % 360}, 100%, 65%), 
+          hsl(${(colorOffset + 90) % 360}, 100%, 65%), 
+          hsl(${(colorOffset + 120) % 360}, 100%, 65%))`,
+        backgroundSize: '500% 100%',
+        backgroundClip: 'text',
+        WebkitBackgroundClip: 'text',
+        color: 'transparent',
+        WebkitTextFillColor: 'transparent',
+        transition: 'background-position 0.5s ease'
+      }}
+    >
+      {text}
+    </span>
+  );
+};
 
 export default function Hero() {
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 700);
-  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 700);
     };
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
 
     window.addEventListener('resize', handleResize);
-    window.addEventListener('scroll', handleScroll);
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
-  const gradient = scrollY > 50 ? 'from-blue-300 to-white' : 'from-blue-500 to-gray-200';
-
   return (
     <section className="relative min-h-screen flex flex-col justify-between pt-16 overflow-hidden bg-black">
-      <div className="relative flex-1 flex flex-col items-center justify-between py-10">
+      <WaveBackground />
+      <div className="relative flex-1 flex flex-col items-center justify-between py-10" style={{ zIndex: 2 }}>
         {!isMobile ? (
           <div className="w-full max-w-[800px] h-[300px] relative z-20">
             <Spline scene="https://prod.spline.design/ezPlegSH30Yq07Lo/scene.splinecode" />
@@ -41,7 +227,7 @@ export default function Hero() {
             transition={{ duration: 0.8 }}
             className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center"
           >
-            <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r ${gradient} mt-20`}>
+            <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mt-20`}>
               DUCK
             </div>
           </motion.div>
@@ -49,15 +235,12 @@ export default function Hero() {
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center my-4">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 opacity-0 animate-fadeIn">
-            Connect Instantly,
+            <FlowingColorText text="Connect Instantly," />
             <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">
-              Speak Globally
-            </span>
+            <FlowingColorText text="Speak Globally" />
           </h1>
-          <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto opacity-0 animate-fadeIn animation-delay-200">
-            Experience real-time voice messaging that keeps you connected.
-            Talk to anyone, anytime, instantly.
+          <p className="text-xl md:text-2xl max-w-3xl mx-auto opacity-0 animate-fadeIn animation-delay-300">
+            <span className="text-white">Experience real-time Voice Messaging that keeps you connected. Talk to anyone, anytime, instantly.</span>
           </p>
         </div>
 
@@ -73,34 +256,34 @@ export default function Hero() {
             transition={{ duration: 0.8 }}
             className="w-full max-w-[800px] h-[300px] relative z-20 -mt-5 flex justify-center items-center"
           >
-            <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
+            <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600`}>
               BUCK
             </div>
           </motion.div>
         )}
       </div>
 
-      <div className="relative z-30 w-full bg-black/40 backdrop-blur-xl border-t border-white/10 py-8">
+      <div className="relative z-30 py-8" style={{ zIndex: 2 }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 opacity-0 animate-fadeIn animation-delay-400">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="w-full sm:w-auto bg-purple-600/80 hover:bg-purple-600 text-white px-8 py-3 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/20 border border-purple-500/20"
+              className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/20 border border-purple-500/20"
             >
               <Download className="h-5 w-5 mr-2" />
               Download for iOS
-              <span className="ml-2 bg-pink-500 text-white text-xs px-2 py-1 rounded">Coming Soon</span>
+              <span className="ml-2 bg-white/20 text-white text-xs px-2 py-1 rounded-full">Coming Soon</span>
             </motion.button>
             
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-white px-8 py-3 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 hover:shadow-lg hover:shadow-white/10 border border-white/10"
+              className="w-full sm:w-auto bg-gradient-to-r from-purple-600/40 to-pink-600/40 text-white px-8 py-3 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/10 border border-purple-500/20"
             >
               <Download className="h-5 w-5 mr-2" />
               Download for Android
-              <span className="ml-2 bg-green-500 text-white text-xs px-2 py-1 rounded">Coming Soon</span>
+              <span className="ml-2 bg-white/20 text-white text-xs px-2 py-1 rounded-full">Coming Soon</span>
             </motion.button>
           </div>
           
@@ -121,15 +304,6 @@ export default function Hero() {
               <Globe className="h-8 w-8 text-green-400 mb-2" />
               <div className="text-3xl font-bold text-white">0</div>
               <div className="text-gray-400">Countries</div>
-            </motion.div>
-            
-            <motion.div 
-              whileHover={{ scale: 1.1 }}
-              className="text-center flex flex-col items-center"
-            >
-              <MessageCircle className="h-8 w-8 text-purple-400 mb-2" />
-              <div className="text-3xl font-bold text-white">0</div>
-              <div className="text-gray-400">Messages Sent</div>
             </motion.div>
           </div>
         </div>

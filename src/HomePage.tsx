@@ -1,14 +1,13 @@
-import React from "react";
-import { Helmet } from "react-helmet-async"; // Import Helmet to manage the head
+import { Helmet } from "react-helmet-async";
 import Features from "./components/features/Features";
 import Hero from "./components/Hero"; 
 import Reviews from "./components/Reviews";
-import Testimonials from "./components/ReviewCarousel";
+import ReviewCarousel from "./components/ReviewCarousel";
+import HowItWorks from "./components/HowItWorks";
 
 const HomePage = () => {
   return (
     <>
-      {/* Using Helmet to dynamically set the title and meta description */}
       <Helmet>
         <title>Welcome to DuckBuck - The Future of Voice Messaging</title>
         <meta
@@ -24,25 +23,24 @@ const HomePage = () => {
         <meta property="og:url" content="https://www.duckbuck.app" /> {/* Replace with actual URL */}
       </Helmet>
 
-      {/* Main container with full screen layout */}
-      <div className="min-h-screen bg-black text-white">
-        {/* Hero Section */}
-        <section id="hero">
+      <div className="min-h-screen bg-black text-white relative">
+        <section id="hero" className="relative z-10">
           <Hero />
         </section>
 
-        {/* Features Section */}
-        <section id="features">
+        <section id="how-it-works" className="relative z-20 py-20">
+          <HowItWorks />
+        </section>
+
+        <section id="features" className="relative z-20 py-20">
           <Features />
         </section>
 
-        {/* Testimonials Section */}
-        <section id="testimonials">
-          <Testimonials />
+        <section id="testimonials" className="relative z-20 py-20">
+          <ReviewCarousel />
         </section>
 
-        {/* Reviews Section */}
-        <section id="reviews">
+        <section id="reviews" className="relative z-20 py-20">
           <Reviews />
         </section>
       </div>

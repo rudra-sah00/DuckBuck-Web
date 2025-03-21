@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  body {
+    @apply bg-black;
+  }
+}
+
 @keyframes marquee {
   from {
     transform: translateX(0);
@@ -27,8 +33,95 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Custom cursor styling - enhanced animation */
 body {
-  background-color: black;
+  cursor: none;
+  background-color: #000000;
+}
+
+.custom-cursor {
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 0.1s;
+}
+
+.custom-cursor::before,
+.custom-cursor::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid rgba(124, 58, 237, 0.6);
+  animation: pulseRing 2s infinite;
+}
+
+.custom-cursor::after {
+  animation-delay: 0.5s;
+}
+
+.custom-cursor-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(45deg, #7c3aed, #ec4899);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease-out;
+  box-shadow: 0 0 15px rgba(236, 72, 153, 0.5);
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Hover effects */
+.cursor-hover {
+  transform: translate(-50%, -50%) scale(1.5);
+}
+
+.cursor-hover::before,
+.cursor-hover::after {
+  border-color: rgba(236, 72, 153, 0.8);
+  animation: pulseRing 1.5s infinite;
+}
+
+.cursor-hover + .custom-cursor-dot {
+  transform: translate(-50%, -50%) scale(1.5);
+  background: linear-gradient(45deg, #ec4899, #7c3aed);
+}
+
+/* Textured background with dots */
+.texture-dot {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.texture-dot.active {
+  background-color: rgba(124, 58, 237, 0.6);
+  transform: scale(2);
+  box-shadow: 0 0 10px rgba(124, 58, 237, 0.4);
 }
 
 /* Custom scrollbar */
@@ -114,4 +207,32 @@ body {
   }
 }
 
+/* Add these new styles */
+.grid-background {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+}
 
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(0.8);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+}
+
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradient {
+  background-size: 200% auto;
+  animation: gradient 4s linear infinite;
+}

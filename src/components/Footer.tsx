@@ -48,6 +48,34 @@ export default function Footer() {
 
   return (
     <footer className="pt-16 pb-8 bg-black relative overflow-hidden">
+      {/* Add glowing effect at the bottom */}
+      <div className="absolute bottom-0 left-0 w-full h-[150px] pointer-events-none">
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[60%] h-[2px] bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-70"></div>
+        <div 
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[40%] h-[100px] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(168, 85, 247, 0.05) 40%, transparent 70%)',
+            filter: 'blur(20px)'
+          }}
+        ></div>
+        <motion.div 
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[50%] h-[80px] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, rgba(236, 72, 153, 0.05) 40%, transparent 70%)',
+            filter: 'blur(25px)'
+          }}
+          animate={{
+            opacity: [0.7, 0.9, 0.7],
+            scale: [1, 1.05, 1],
+          }}
+          transition={{
+            duration: 3,
+            repeat: Infinity,
+            repeatType: 'reverse',
+            ease: 'easeInOut'
+          }}
+        ></motion.div>
+      </div>
 
       <motion.div 
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"
