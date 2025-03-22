@@ -11,7 +11,8 @@ import TermsOfService from './pages/terms_of_service';
 import ContactUs from './pages/contact_us';
 import NotFound from './pages/404';
 import CursorEffect from './components/CursorEffect';
-import LoadingScreen from './components/LoadingScreen'; 
+import LoadingScreen from './components/LoadingScreen';
+import Interactive from './pages/Interactive';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -43,6 +44,7 @@ function App() {
                       <Route path="/privacy" element={<PrivacyPolicy />} />
                       <Route path="/terms" element={<TermsOfService />} />
                       <Route path="/contact-us" element={<ContactUs />} />
+                      <Route path="/fun" element={<Interactive />} />
                       {/* Handle all auth callback URLs */}
                       <Route path="/__/*" element={<Navigate to="/" />} />
                       <Route path="/auth/*" element={<Navigate to="/" />} />

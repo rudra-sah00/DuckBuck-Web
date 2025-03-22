@@ -15,13 +15,13 @@ export default function LoadingScreen({ onLoadComplete }: LoadingScreenProps) {
       if (isSplineLoaded || splineError) {
         onLoadComplete();
       }
-    }, 2000);
+    }, 8000);
 
     const fallbackTimer = setTimeout(() => {
       if (!isSplineLoaded) {
         setSplineError(true);
       }
-    }, 5000);
+    }, 10000);
 
     return () => {
       clearTimeout(minLoadingTime);
@@ -34,17 +34,17 @@ export default function LoadingScreen({ onLoadComplete }: LoadingScreenProps) {
       <motion.div
         initial={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 bg-black flex items-center justify-center"
+        transition={{ duration: 0.8 }}
+        className="fixed inset-0 z-50 bg-black"
       >
-        <div className="w-full h-full max-w-3xl max-h-[80vh] relative">
-          {!splineError && (
-            <Spline
-              scene="/scene.splinecode"
-              onLoad={() => setIsSplineLoaded(true)}
-              onError={() => setSplineError(true)}
-            />
-          )}
-        </div>
+        {!splineError && (
+          <Spline
+            scene="/scene.splinecode"
+            onLoad={() => setIsSplineLoaded(true)}
+            onError={() => setSplineError(true)}
+            style={{ width: '100vw', height: '100vh' }}
+          />
+        )}
       </motion.div>
     </AnimatePresence>
   );

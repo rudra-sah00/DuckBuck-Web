@@ -9,7 +9,7 @@ export default function NotFound() {
     <div className="w-screen h-screen bg-black relative">
       {/* Full-screen Spline Model */}
       <Spline 
-        scene="https://prod.spline.design/fIBteqSVXVReEXUJ/scene.splinecode"
+        scene="/404.splinecode"
         className="w-full h-full"
       />
       {/* Black Box Overlay */}

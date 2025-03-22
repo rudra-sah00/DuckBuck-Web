@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Instagram, Twitter, MapPin, CheckCircle, Mail, Heart, ExternalLink, Linkedin } from 'lucide-react';
 import { motion } from 'framer-motion';
+import Spline from '@splinetool/react-spline';
 
 export default function Footer() {
   const navigate = useNavigate();
@@ -38,7 +39,24 @@ export default function Footer() {
 
   return (
     <footer className="relative z-10 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* Spline Background */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+        <Spline
+          scene="/footer.splinecode"
+          style={{ 
+            width: '100%', 
+            height: '100%',
+            opacity: 0.5, // Reduced opacity to ensure content visibility
+            transform: 'scale(1.1)' // Slight scale to ensure full coverage
+          }}
+        />
+      </div>
+
+      {/* Overlay to ensure text readability */}
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm pointer-events-none" />
+
+      {/* Existing content with increased z-index */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           {/* Brand Section */}
           <motion.div 
@@ -139,7 +157,7 @@ export default function Footer() {
           </motion.div>
         </div>
 
-        {/* Copyright */}
+        {/* Copyright section with new button */}
         <motion.div 
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -147,6 +165,16 @@ export default function Footer() {
           transition={{ delay: 0.6 }}
           className="mt-12 pt-8 border-t border-white/10 text-center text-gray-400"
         >
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => navigate('/fun')}
+            className="mb-8 px-8 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold 
+                     hover:from-purple-500 hover:to-pink-500 transition-all duration-300 
+                     shadow-lg hover:shadow-purple-500/25"
+          >
+            Let's Fun! 🎮
+          </motion.button>
           <p className="flex items-center justify-center gap-1">
             Made with <Heart className="h-4 w-4 text-red-500" /> in India
           </p>
