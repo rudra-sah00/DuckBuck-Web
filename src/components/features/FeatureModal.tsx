@@ -101,7 +101,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
             onClick={onClose}
           />
 
-          {/* Modal with 3D perspective effect */}
+          {/* Modal with 3D perspective effect - reduced size */}
           <motion.div
             ref={modalRef}
             initial={{ scale: 0.8, opacity: 0, y: 50, rotateX: -25 }}
@@ -135,28 +135,29 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
             }}
             className="fixed inset-0 flex items-center justify-center p-4 z-50"
           >
-            <div className="relative overflow-hidden rounded-2xl bg-black/90 border border-white/10 p-6 shadow-2xl w-full max-w-2xl mx-auto transform-gpu">
-              {/* Animated background gradient */}
+            <div className="relative overflow-hidden rounded-2xl bg-black/90 border border-white/10 p-5 shadow-2xl w-full max-w-lg mx-auto transform-gpu">
+              {/* Enhanced background gradient that blends with card color */}
               <div 
-                className="absolute inset-0 opacity-20 pointer-events-none"
+                className="absolute inset-0 opacity-30 pointer-events-none"
                 style={{
-                  background: `radial-gradient(circle at 50% 50%, ${feature.color.replace('text-', 'var(--')})}, transparent 70%)`,
-                  filter: 'blur(40px)'
+                  background: `radial-gradient(circle at 50% 50%, ${feature.color.replace('text-', 'var(--')})}, transparent 70%), 
+                               linear-gradient(to bottom right, ${feature.gradient.replace('from-', 'var(--').replace('to-', 'var(--').replace('/20', '/10')})`,
+                  filter: 'blur(30px)'
                 }}
               />
               
-              {/* Close button with improved animation */}
+              {/* More visible close button */}
               <motion.button
                 whileHover={{ scale: 1.1, rotate: 90 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={onClose}
-                className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors z-10"
+                className="absolute top-3 right-3 p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors z-20 border border-white/20"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5 text-white" />
               </motion.button>
 
               {/* Header with floating icon effect */}
-              <div className="flex items-center space-x-4 mb-6 animate-in">
+              <div className="flex items-center space-x-4 mb-5 animate-in">
                 <motion.div
                   initial={{ rotate: -180, scale: 0 }}
                   animate={{ rotate: 0, scale: 1 }}
@@ -165,13 +166,13 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                 >
                   {feature.icon}
                 </motion.div>
-                <h3 className={`text-2xl font-bold ${feature.color}`}>{feature.title}</h3>
+                <h3 className={`text-xl font-bold ${feature.color}`}>{feature.title}</h3>
               </div>
 
-              {/* Content with staggered animations */}
-              <div className="space-y-6">
+              {/* Content with staggered animations - shortened */}
+              <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
                 <motion.p
-                  className="text-gray-300 text-lg animate-in"
+                  className="text-gray-300 text-base animate-in"
                 >
                   {feature.description}
                 </motion.p>
@@ -180,12 +181,12 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                   <>
                     {/* Benefits with improved styling */}
                     <motion.div className="animate-in">
-                      <h4 className="text-xl font-semibold mb-3 text-white">Key Benefits</h4>
-                      <ul className="space-y-2">
+                      <h4 className="text-lg font-semibold mb-2 text-white">Key Benefits</h4>
+                      <ul className="space-y-1">
                         {feature.details.benefits.map((benefit, index) => (
                           <motion.li
                             key={index}
-                            className="benefit-item flex items-center space-x-2 text-gray-300 p-2 rounded-lg transition-all duration-300"
+                            className="benefit-item flex items-center space-x-2 text-gray-300 p-1.5 rounded-lg transition-all duration-300 text-sm"
                           >
                             <div className={`w-2 h-2 rounded-full ${feature.color} flex-shrink-0`} />
                             <span>{benefit}</span>
@@ -196,24 +197,24 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
 
                     {/* How it works with improved styling */}
                     <motion.div className="animate-in">
-                      <h4 className="text-xl font-semibold mb-3 text-white">How It Works</h4>
-                      <p className="text-gray-300 bg-white/5 p-4 rounded-lg">{feature.details.howItWorks}</p>
+                      <h4 className="text-lg font-semibold mb-2 text-white">How It Works</h4>
+                      <p className="text-gray-300 text-sm bg-white/5 p-3 rounded-lg">{feature.details.howItWorks}</p>
                     </motion.div>
 
                     {/* Coming Soon Features with improved styling */}
                     {feature.details.comingSoon && (
                       <motion.div
-                        className="bg-gradient-to-r from-black/60 to-black/40 backdrop-blur-sm rounded-xl p-4 border border-white/10 animate-in"
+                        className="bg-gradient-to-r from-black/60 to-black/40 backdrop-blur-sm rounded-lg p-3 border border-white/10 animate-in"
                       >
-                        <h4 className="text-xl font-semibold mb-3 text-white flex items-center">
+                        <h4 className="text-lg font-semibold mb-2 text-white flex items-center">
                           <span className="inline-block w-2 h-2 rounded-full bg-green-400 mr-2 animate-pulse"></span>
                           Coming Soon
                         </h4>
-                        <ul className="space-y-2">
+                        <ul className="space-y-1">
                           {feature.details.comingSoon.map((feature, index) => (
                             <motion.li
                               key={index}
-                              className="flex items-center space-x-2 text-gray-300"
+                              className="flex items-center space-x-2 text-gray-300 text-sm"
                             >
                               <div className="w-1.5 h-1.5 rounded-full bg-white/50" />
                               <span>{feature}</span>
@@ -225,17 +226,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                   </>
                 )}
                 
-                {/* Call to action button */}
-                <motion.div className="mt-6 text-center animate-in">
-                  <motion.button
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`px-6 py-2 rounded-full bg-gradient-to-r ${feature.gradient.replace('bg-', '')} text-white font-medium
-                              shadow-lg border border-white/10`}
-                  >
-                    Try This Feature
-                  </motion.button>
-                </motion.div>
+                {/* Try This Feature button removed */}
               </div>
             </div>
           </motion.div>

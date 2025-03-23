@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Radio, Mic, Users, Waves, MessageSquare, Lock } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import FeatureModal from './FeatureModal';
+import { AnimatePresence } from 'framer-motion';
 
 const features = [
   {
@@ -121,10 +122,24 @@ const cardVariants = {
 
 export default function Features() {
   const [selectedFeature, setSelectedFeature] = useState<(typeof features)[0] | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const { scrollYProgress } = useScroll();
   
   const y = useTransform(scrollYProgress, [0, 1], [0, -20]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.98]);
+
+  // Handle feature selection with the card index
+  const handleFeatureSelect = (feature: typeof features[0], index: number) => {
+    setSelectedFeature(feature);
+    setSelectedIndex(index);
+  };
+  
+  // Reset selection when modal is closed
+  const handleCloseModal = () => {
+    setSelectedFeature(null);
+    setSelectedIndex(null);
+  };
+
   return (
     <section id="features" className="py-24 bg-black relative overflow-hidden">
       {/* Background */}
@@ -157,20 +172,24 @@ export default function Features() {
           {features.map((feature, index) => (
             <motion.div 
               key={index}
-              className="group cursor-pointer"
+              className={`group cursor-pointer ${selectedIndex === index ? 'ring-2 ring-offset-2 ring-offset-black' : ''}`}
               variants={cardVariants}
-              onClick={() => setSelectedFeature(feature)}
+              onClick={() => handleFeatureSelect(feature, index)}
               whileHover={{ 
                 scale: 1.02,
                 y: -8
               }}
+              animate={selectedIndex === index ? {
+                scale: [1, 1.05, 1],
+                transition: { duration: 0.5 }
+              } : {}}
             >
               <motion.div 
                 className="relative h-full p-8 rounded-2xl border border-white/10 backdrop-blur-sm
                          transform-gpu transition-all duration-500 overflow-hidden bg-black"
                 whileHover={{ scale: 1.02 }}
               >
-                {/* Animated Background */}
+                {/* Animated Background with improved gradient */}
                 <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
                 
                 {/* Icon Container with Pulse Effect */}
@@ -194,7 +213,7 @@ export default function Features() {
                 </p>
 
                 {/* Learn More Button with Enhanced Hover Effect */}
-                <motion.button
+                <motion.div
                   className={`flex items-center text-base ${feature.color} opacity-60 hover:opacity-100
                            group/btn transition-all duration-300 relative z-10`}
                   whileHover={{ x: 5 }}
@@ -203,19 +222,23 @@ export default function Features() {
                   <span className="ml-2 transform group-hover/btn:translate-x-1 transition-transform">
                     →
                   </span>
-                </motion.button>
+                </motion.div>
               </motion.div>
             </motion.div>
           ))}
         </motion.div>
       </div>
-          {selectedFeature && (
-        <FeatureModal
-          isOpen={true}
-          onClose={() => setSelectedFeature(null)}
-          feature={selectedFeature}
-        />
-      )}
+      
+      {/* Modal with animation tied to card */}
+      <AnimatePresence mode="wait">
+        {selectedFeature && (
+          <FeatureModal
+            isOpen={true}
+            onClose={handleCloseModal}
+            feature={selectedFeature}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

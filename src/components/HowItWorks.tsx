@@ -194,9 +194,207 @@ const ConnectionPath = ({ isAnimating }: { isAnimating: boolean }) => {
 };
 
 export default function HowItWorks() {
+  // References for each animation section
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: false, amount: 0.2 });
-  
+  const headerRef = useRef<HTMLDivElement>(null);
+  const processStepsRef = useRef<HTMLDivElement>(null);
+  const connectionsRef = useRef<HTMLDivElement>(null);
+  const benefitsRef = useRef<HTMLDivElement>(null);
+  const benefitCardsRef = useRef<HTMLDivElement[]>([]);
+
+  // Track whether section is in view for initial animation
+  const isInView = useInView(sectionRef, { once: false, amount: 0.1 });
+
+  // Setup scroll-driven animations with scroll-stopping behavior
+  useEffect(() => {
+    if (!sectionRef.current) return;
+
+    // Clear any existing ScrollTriggers
+    ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+
+    // Create individual timelines for each section
+    const headerTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: headerRef.current,
+        start: "top 80%",
+        toggleActions: "play none none none"
+      }
+    });
+    
+    const processTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: processStepsRef.current,
+        start: "top 70%",
+        toggleActions: "play none none none"
+      }
+    });
+    
+    const connectionsTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: connectionsRef.current,
+        start: "top 70%",
+        toggleActions: "play none none none"
+      }
+    });
+    
+    const benefitsTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: benefitsRef.current,
+        start: "top 80%",
+        toggleActions: "play none none none"
+      }
+    });
+
+    // Main scroll-stopping timeline
+    // This creates a master timeline that controls the entire section
+    const masterTimeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: sectionRef.current,
+        start: "top top",
+        end: "+=400%", // Make the scrolling distance 4x the height of the section
+        pin: true,     // Pin the section while animating
+        anticipatePin: 1,
+        scrub: 1,      // Smooth scrubbing effect
+        snap: {
+          snapTo: [0, 0.2, 0.4, 0.6, 0.8, 1], // Snap points for each section
+          duration: {min: 0.2, max: 0.5},     // Snap duration
+          delay: 0.1,                        // Small delay before snapping
+          ease: "power1.inOut"               // Easing for the snap
+        }
+      }
+    });
+
+    // Section 1: Header animation (0-20% of scroll)
+    headerTimeline.fromTo(headerRef.current, 
+      { opacity: 0, y: -30 },
+      { opacity: 1, y: 0, duration: 0.5 }
+    );
+    
+    masterTimeline.add(headerTimeline);
+
+    // Section 2: Process steps (20-40% of scroll)
+    // Desktop steps
+    const desktopSteps = document.querySelectorAll('.desktop-step');
+    const arrows = document.querySelectorAll('.step-arrow');
+    
+    if (desktopSteps.length) {
+      processTimeline.fromTo(desktopSteps, 
+        { opacity: 0, y: 50 },
+        { opacity: 1, y: 0, stagger: 0.05, duration: 0.3 },
+        "processSteps"
+      );
+      
+      if (arrows.length) {
+        processTimeline.fromTo(arrows, 
+          { opacity: 0, scale: 0.5 },
+          { opacity: 1, scale: 1, stagger: 0.05, duration: 0.3 },
+          "processSteps+=0.1"
+        );
+      }
+    }
+
+    // Mobile steps
+    const mobileSteps = document.querySelectorAll('.mobile-step');
+    if (mobileSteps.length) {
+      processTimeline.fromTo(mobileSteps, 
+        { opacity: 0, y: 50 },
+        { opacity: 1, y: 0, stagger: 0.05, duration: 0.3 },
+        "processSteps"
+      );
+    }
+    
+    masterTimeline.add(processTimeline, 0.2);
+
+    // Section 3: User Connections (40-60% of scroll)
+    const userA = connectionsRef.current?.querySelector('.user-a');
+    const connectionPath = connectionsRef.current?.querySelector('.connection-path');
+    const userB = connectionsRef.current?.querySelector('.user-b');
+    const pathDesc = connectionsRef.current?.querySelector('.connection-desc');
+
+    if (userA && connectionPath && userB && pathDesc) {
+      connectionsTimeline.fromTo(userA, 
+        { opacity: 0, x: -50 }, 
+        { opacity: 1, x: 0, duration: 0.2 },
+        "connections"
+      );
+      
+      connectionsTimeline.fromTo(connectionPath, 
+        { opacity: 0, scale: 0.8 }, 
+        { opacity: 1, scale: 1, duration: 0.2 },
+        "connections+=0.1"
+      );
+      
+      connectionsTimeline.fromTo(userB, 
+        { opacity: 0, x: 50 }, 
+        { opacity: 1, x: 0, duration: 0.2 },
+        "connections+=0.2"
+      );
+      
+      connectionsTimeline.fromTo(pathDesc, 
+        { opacity: 0, y: 20 }, 
+        { opacity: 1, y: 0, duration: 0.2 },
+        "connections+=0.3"
+      );
+    }
+    
+    masterTimeline.add(connectionsTimeline, 0.4);
+
+    // Section 4: Benefits (60-80% of scroll)
+    const benefits = benefitsRef.current?.querySelectorAll('.benefit-card');
+    if (benefits && benefits.length) {
+      benefitsTimeline.fromTo(benefits, 
+        { opacity: 0, y: 30, scale: 0.95 },
+        { 
+          opacity: 1, 
+          y: 0, 
+          scale: 1,
+          stagger: 0.1, 
+          duration: 0.4,
+          ease: "back.out(1.2)"
+        },
+        "benefits"
+      );
+    }
+    
+    masterTimeline.add(benefitsTimeline, 0.6);
+
+    // Independent animation for benefit cards when they come into view
+    const benefitCards = document.querySelectorAll('.benefit-card');
+    benefitCards.forEach((card, index) => {
+      gsap.fromTo(
+        card,
+        { opacity: 0, y: 30, scale: 0.95 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.5,
+          ease: "back.out(1.2)",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 85%",
+            toggleActions: "play none none none"
+          }
+        }
+      );
+    });
+
+    // Add one more timeline segment to allow scrolling to continue after all animations
+    masterTimeline.to({}, { duration: 0.2 });
+
+    return () => {
+      // Clean up all ScrollTriggers when component unmounts
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+  }, []);
+
+  // Callback ref to collect benefit card refs
+  const addToBenefitCardsRef = (el: HTMLDivElement) => {
+    if (el && !benefitCardsRef.current.includes(el)) {
+      benefitCardsRef.current.push(el);
+    }
+  };
+
   return (
     <section 
       id="how-it-works" 
@@ -210,11 +408,9 @@ export default function HowItWorks() {
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section header */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+        <div 
+          ref={headerRef}
+          className="text-center mb-16 opacity-0"
         >
           <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
             How Real-Time Voice Works
@@ -222,19 +418,17 @@ export default function HowItWorks() {
           <p className="text-gray-400 text-lg max-w-3xl mx-auto">
             Instant voice communication over the internet, just like a walkie-talkie but worldwide
           </p>
-        </motion.div>
+        </div>
 
         {/* Process flow visualization */}
-        <div className="relative mb-12 sm:mb-20">
+        <div className="relative mb-12 sm:mb-20" ref={processStepsRef}>
           {/* Mobile view - vertical process */}
           <div className="block sm:hidden">
             <div className="grid grid-cols-1 gap-6">
               {processSteps.map((step, index) => (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  className="mobile-step opacity-0"
                 >
                   <div className="flex items-center bg-black/30 rounded-xl p-4 border border-white/10">
                     <div className={`flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center ${step.color} bg-black/50 border border-white/10 relative`}>
@@ -258,7 +452,7 @@ export default function HowItWorks() {
                       </div>
                     )}
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -269,15 +463,8 @@ export default function HowItWorks() {
               <div className="flex items-center justify-between">
                 {processSteps.map((step, index) => (
                   <React.Fragment key={index}>
-                    <motion.div
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={isInView ? { opacity: 1, y: 0 } : {}}
-                      transition={{ 
-                        duration: 0.5, 
-                        delay: index * 0.15,
-                        ease: "backOut"
-                      }}
-                      className="flex flex-col items-center"
+                    <div
+                      className="desktop-step flex flex-col items-center opacity-0"
                       style={{ width: '90px' }}
                     >
                       <div 
@@ -304,11 +491,11 @@ export default function HowItWorks() {
                       </div>
                       <h3 className={`text-xs sm:text-sm font-semibold ${step.color} text-center mb-1 whitespace-nowrap`}>{step.title}</h3>
                       <p className="text-[9px] sm:text-[10px] text-gray-400 text-center max-w-[80px] leading-tight">{step.description}</p>
-                    </motion.div>
+                    </div>
                     
                     {/* Connecting arrows between steps */}
                     {index < processSteps.length - 1 && (
-                      <div className="flex-shrink-0 w-4 sm:w-6">
+                      <div className="flex-shrink-0 w-4 sm:w-6 step-arrow opacity-0">
                         <ConnectingArrow 
                           color={`var(--${step.color.replace('text-', '')})`} 
                           isAnimating={isInView} 
@@ -323,10 +510,8 @@ export default function HowItWorks() {
         </div>
         
         {/* Real-time connection visualization */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
+        <div
+          ref={connectionsRef}
           className="mb-16 relative"
         >
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
@@ -334,7 +519,7 @@ export default function HowItWorks() {
             
             <div className="flex flex-col md:flex-row items-center justify-between gap-8 py-6">
               {/* User 1 */}
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center user-a opacity-0">
                 <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mb-2 border border-blue-500/30">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -347,7 +532,7 @@ export default function HowItWorks() {
               </div>
               
               {/* Connection path */}
-              <div className="relative flex-grow h-20">
+              <div className="relative flex-grow h-20 connection-path opacity-0">
                 <svg width="100%" height="100%" viewBox="0 0 300 60">
                   <path
                     d="M0,30 C50,10 100,50 150,30 C200,10 250,50 300,30"
@@ -409,7 +594,7 @@ export default function HowItWorks() {
               </div>
               
               {/* User 2 */}
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center user-b opacity-0">
                 <div className="w-16 h-16 rounded-full bg-pink-500/20 flex items-center justify-center mb-2 border border-pink-500/30">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -422,50 +607,74 @@ export default function HowItWorks() {
               </div>
             </div>
             
-            <p className="text-gray-400 text-center mt-4">
+            <p className="text-gray-400 text-center mt-4 connection-desc opacity-0">
               Voice data travels instantly between users through secure internet connections, 
               allowing for real-time communication regardless of distance
             </p>
           </div>
-        </motion.div>
+        </div>
         
-        {/* Key benefits */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.6 }}
+        {/* Key benefits - enhanced with motion animation fallbacks */}
+        <div
+          ref={benefitsRef}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
         >
-          <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10">
-            <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-blue-500/20 flex items-center justify-center mb-3 sm:mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 sm:h-6 w-5 sm:w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">Instant Communication</h3>
-            <p className="text-sm sm:text-base text-gray-400">Voice travels in real-time with minimal latency for immediate responses</p>
-          </div>
-          
-          <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10">
-            <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-3 sm:mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 sm:h-6 w-5 sm:w-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h.5A2.5 2.5 0 0020 5.5v-1.65" />
-              </svg>
-            </div>
-            <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">Global Reach</h3>
-            <p className="text-sm sm:text-base text-gray-400">Connect with anyone, anywhere in the world with an internet connection</p>
-          </div>
-          
-          <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10 sm:col-span-2 lg:col-span-1">
-            <div className="w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-pink-500/20 flex items-center justify-center mb-3 sm:mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 sm:h-6 w-5 sm:w-6 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">Secure Transmission</h3>
-            <p className="text-sm sm:text-base text-gray-400">End-to-end encryption ensures your conversations remain private and secure</p>
-          </div>
-        </motion.div>
+          {[
+            {
+              icon: "M13 10V3L4 14h7v7l9-11h-7z",
+              title: "Instant Communication",
+              description: "Voice travels in real-time with minimal latency for immediate responses",
+              color: "blue"
+            },
+            {
+              icon: "M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h.5A2.5 2.5 0 0020 5.5v-1.65",
+              title: "Global Reach",
+              description: "Connect with anyone, anywhere in the world with an internet connection",
+              color: "purple"
+            },
+            {
+              icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
+              title: "Secure Transmission",
+              description: "End-to-end encryption ensures your conversations remain private and secure",
+              color: "pink"
+            }
+          ].map((benefit, index) => (
+            <motion.div 
+              key={index}
+              ref={addToBenefitCardsRef}
+              className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10 benefit-card"
+              initial={{ opacity: 0, y: 30, scale: 0.95 }}
+              whileInView={{ 
+                opacity: 1, 
+                y: 0, 
+                scale: 1,
+                transition: {
+                  type: "spring", 
+                  stiffness: 100, 
+                  damping: 15,
+                  delay: index * 0.1
+                }
+              }}
+              viewport={{ once: false, amount: 0.3 }}
+            >
+              <div className={`w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-${benefit.color}-500/20 flex items-center justify-center mb-3 sm:mb-4`}>
+                <svg xmlns="http://www.w3.org/2000/svg" className={`h-5 sm:h-6 w-5 sm:w-6 text-${benefit.color}-400`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={benefit.icon} />
+                </svg>
+              </div>
+              <h3 className="text-lg sm:text-xl font-semibold text-white mb-2">{benefit.title}</h3>
+              <p className="text-sm sm:text-base text-gray-400">{benefit.description}</p>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Small indicator to show users to scroll */}
+        <div className="text-center mt-8 text-gray-400 text-sm animate-bounce">
+          <p>Scroll to explore</p>
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mx-auto mt-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+        </div>
       </div>
     </section>
   );
