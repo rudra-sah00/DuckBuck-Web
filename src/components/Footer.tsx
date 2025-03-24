@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Instagram, Twitter, MapPin, CheckCircle, Mail, Heart, ExternalLink, Linkedin } from 'lucide-react';
+import { Instagram, Twitter, MapPin, CheckCircle, Mail, Heart, Linkedin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Spline from '@splinetool/react-spline';
 
@@ -25,7 +25,7 @@ export default function Footer() {
     },
     { 
       icon: <Linkedin className="h-5 w-5" />, 
-      href: "https://linkedin.com/company/duckbuck",
+      href: "https://www.linkedin.com/company/106418499",
       label: "LinkedIn",
       color: "hover:text-blue-600"
     }
