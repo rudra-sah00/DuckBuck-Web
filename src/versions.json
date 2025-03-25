@@ -1,41 +1,45 @@
 {
     "currentStatus": {
-      "phase": "Development",
+      "phase": "Pre-Testing",
       "status": "in-progress",
-      "lastUpdated": "2024-03-19T10:00:00Z"
+      "lastUpdated": "2024-06-17T10:00:00Z"
     },
     "versions": [
       {
-        "name": "v1.0",
+        "name": "v1.0.0",
         "status": "in-progress",
-        "phase": "Development",
+        "phase": "Pre-Testing",
         "changes": [
           "Initial setup",
           "Core functionality implementation",
-          "Basic UI components"
+          "Basic UI components",
+          "Final pre-testing refinements"
         ],
         "startDate": "2024-03-01T00:00:00Z",
-        "estimatedCompletion": "2024-04-15T00:00:00Z",
-        "progress": 65,
+        "estimatedCompletion": "2024-07-01T00:00:00Z",
+        "progress": 90,
         "details": {
           "features": [
             "Voice message recording and playback functionality",
             "Real-time message delivery system",
             "User authentication and profile management",
             "End-to-end encryption for messages",
-            "Group chat capabilities"
+            "Group chat capabilities",
+            "Internet-based auto-connect walkie-talkie system"
           ],
           "improvements": [
             "Enhanced UI/UX design system",
             "Optimized voice compression algorithm",
             "Better network handling and offline support",
-            "Improved battery efficiency"
+            "Improved battery efficiency",
+            "Advanced location privacy controls"
           ],
           "bugFixes": [
             "Fixed audio quality issues in noisy environments",
             "Resolved message delivery delays",
             "Fixed authentication token refresh mechanism",
-            "Addressed background processing issues"
+            "Addressed background processing issues",
+            "Improved connection stability on poor networks"
           ]
         }
       },

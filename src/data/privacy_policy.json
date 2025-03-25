@@ -1,34 +1,88 @@
 {
   "sections": [
     {
+      "id": "introduction",
+      "title": "Introduction",
+      "icon": "Info",
+      "content": "Welcome to DuckBuck's Privacy Policy. Last updated: June 2023.\n\nAt DuckBuck Studios (\"we\", \"our\", or \"us\"), we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our walkie-talkie application. Please read this privacy policy carefully. By using DuckBuck, you consent to the collection and use of information in accordance with this policy.\n\nOur auto-connecting voice streaming service requires certain permissions and data to function properly. We've designed our systems with privacy in mind while still delivering the seamless communication experience you expect.\n\nThis Privacy Policy is governed by the laws of India, where DuckBuck Studios is registered and operates."
+    },
+    {
       "id": "collection",
       "title": "Information We Collect",
       "icon": "Database",
-      "content": "DuckBuck collects the following data:\n\nVoice Stream Data:\n• Real-time voice transmission data\n• Connection timestamps\n• Channel/frequency preferences\n• Group participation records\n\nDevice Information:\n• Device ID and type\n• Network connection status\n• Location data (optional)\n• Proximity to other users\n\nUser Data:\n• Username and profile\n• Contact list (optional)\n• Group memberships\n• Voice activity patterns"
+      "content": "DuckBuck collects the following data to provide our voice streaming service:\n\nPersonal Information:\n• Full name\n• Email address\n• Date of birth\n• Gender (optional)\n• Profile photo (optional)\n• Phone number (for verification purposes)\n\nVoice Stream Data:\n• Real-time voice transmission data during active connections\n• Connection timestamps and duration metrics\n• Channel/frequency preferences and history\n• Group participation records and user interaction patterns\n• Voice activity detection data for optimization\n• Stream quality and performance metrics\n• Voice notes (when specifically saved by users)\n\nDevice Information:\n• Device ID, type, model, and operating system\n• Network connection status, type, and quality metrics\n• Location data (with explicit permission) for proximity features\n• Proximity to other users based on Bluetooth and location\n• Battery status for optimizing power consumption\n• Device settings related to audio and notifications\n\nUser Data:\n• Username, profile information, and display preferences\n• Contact list (with explicit permission) for friend finding\n• Group memberships and admin status\n• Voice activity patterns and usage statistics\n• Notification preferences\n• App settings and customizations"
     },
     {
       "id": "streaming",
-      "title": "Voice Streaming",
+      "title": "Voice Streaming Technology",
       "icon": "Radio",
-      "content": "Our voice streaming protocol:\n\n• Instant voice transmission using WebRTC\n• Peer-to-peer connection prioritization\n• Automatic channel switching based on proximity\n• Background voice stream management\n• Battery optimization techniques\n• Automatic connection recovery"
+      "content": "Our voice streaming protocol is the core of DuckBuck and works as follows:\n\n• Instant voice transmission using WebRTC and optimized audio codecs\n• Peer-to-peer connection prioritization to minimize latency\n• Server-relayed fallback when direct connections aren't possible\n• Automatic channel switching based on proximity detection\n• Background voice stream management with power optimization\n• Battery usage optimization through adaptive streaming quality\n• Automatic connection recovery after network interruptions\n• Multi-party communication with dynamic speaker selection\n• Noise cancellation and audio enhancement processing\n• Adaptive bitrate streaming based on network conditions\n\nWhen auto-connect features are enabled, the app will establish audio connections with nearby users or predefined contacts without requiring manual approval for each connection. This is core to our walkie-talkie functionality. The receiver's device will automatically join the channel and the initiator can talk directly through the receiver's speaker, similar to traditional walkie-talkie functionality."
     },
     {
       "id": "security",
-      "title": "Stream Security",
+      "title": "Stream Security & Privacy",
       "icon": "Shield",
-      "content": "Security measures:\n\n• End-to-end encrypted voice streams\n• Secure channel creation\n• Private group authentication\n• Proximity verification\n• Anti-spoofing protection\n• Real-time security monitoring"
+      "content": "We implement robust security measures to protect your communications:\n\n• End-to-end encrypted voice streams using industry-standard protocols\n• Secure channel creation with unique cryptographic identifiers\n• Private group authentication and membership verification\n• Proximity verification to prevent spoofing of location data\n• Anti-spoofing protection for user identity verification\n• Real-time security monitoring for suspicious activities\n• No persistent storage of voice content on our servers\n• Automatic deletion of temporary voice caches\n• Secure key exchange for encrypted communications\n• Regular security audits and vulnerability assessments\n• Two-factor authentication for account protection\n• Optional PIN protection for sensitive operations\n• Encrypted data transmission and storage\n\nDuckBuck does not record or store your voice communications for any purpose beyond temporary buffering required for transmission."
     },
     {
       "id": "location",
       "title": "Location Services",
       "icon": "MapPin",
-      "content": "Location usage:\n\n• Proximity-based connections\n• Group discovery features\n• Range optimization\n• Local peer detection\n• Emergency location sharing\n• Geographic restrictions compliance"
+      "content": "Location data usage helps our internet-based connection features:\n\n• Internet-based connections to other DuckBuck users in your area\n• Virtual group discovery features within defined geographic areas\n• Range optimization based on network conditions\n• User discovery for connection establishment over the internet\n• Emergency location sharing with trusted contacts\n• Geographic restrictions compliance for regional regulations\n• Location history (optional and stored only on device)\n• Proximity alerts for contacts in your virtual vicinity\n• Location accuracy settings to balance privacy and functionality\n• Background location updates (with explicit permission)\n\nYou can disable location services at any time, but this will limit certain functionality. DuckBuck provides granular control over when and how your location is used, including options for temporary location sharing. All connections occur over the internet, not through direct device-to-device proximity."
     },
     {
       "id": "data_usage",
-      "title": "Data Usage",
+      "title": "Data Usage & Storage",
       "icon": "Activity",
-      "content": "Bandwidth and data:\n\n• Optimized voice compression\n• Adaptive quality settings\n• Data usage monitoring\n• Offline mode capabilities\n• Cache management\n• Network optimization"
+      "content": "DuckBuck optimizes bandwidth and data usage:\n\n• Optimized voice compression to reduce data consumption\n• Adaptive quality settings based on network conditions\n• Data usage monitoring and customizable limits\n• Offline mode capabilities for prerecorded messages\n• Local cache management for temporary data\n• Network optimization for various connection types\n• Smart data preservation during low connectivity\n• Bandwidth allocation controls for users\n• Data usage analytics and reporting\n• Voice data retention policy (temporary buffering only)\n\nVoice streams are processed in real-time and are not stored on our servers beyond the minimum needed for transmission (typically seconds). Usage statistics are anonymized after 90 days.\n\nUser profile data, account information, and other personal data are retained for as long as you maintain an active account. After account deletion, we retain this data for a maximum of 30 days before permanent deletion from our systems."
+    },
+    {
+      "id": "auto_connect",
+      "title": "Auto-Connect Features",
+      "icon": "Link",
+      "content": "Our unique auto-connect feature works as follows:\n\n• Automatically establishes voice connections with users in your area over the internet\n• Prioritizes connections with contacts and group members\n• Provides audio indicators when connections are established\n• Offers emergency override for critical communications\n• Implements connection cooling periods to prevent spam\n• Allows blacklisting specific users from auto-connections\n• Provides quiet hours and do-not-disturb settings\n• Gives users control over who can auto-connect to them\n• Stores connection preferences securely\n• Offers opt-out options at any time\n• Enables receivers to auto-join channels when initiator speaks\n• Activates receiver's speaker automatically for walkie-talkie style communication\n\nAll connections occur exclusively over the internet using your data connection, not through direct device-to-device proximity. Auto-connect features can be fully customized or disabled in settings. We provide transparency about when you're discoverable to others and when connections are active."
+    },
+    {
+      "id": "third_parties",
+      "title": "Third-Party Sharing",
+      "icon": "Share",
+      "content": "Information shared with third parties:\n\n• Agora Inc. (for voice streaming services)\n• Firebase Crashlytics (for app performance monitoring)\n• Google Analytics (for usage statistics)\n• Firebase (for user data storage and authentication)\n• Cloudinary (for storing user photos and voice notes)\n\nPurposes of sharing:\n• Voice streaming infrastructure support\n• App performance and crash analysis\n• User authentication and account management\n• Cloud storage for user content\n• Analytics for improving the service\n\nWe do not sell your personal data to third parties. Any information shared with service providers is governed by strict data protection agreements. Voice content is never shared with third parties except where required by law."
+    },
+    {
+      "id": "international_transfers",
+      "title": "International Data Transfers",
+      "icon": "Globe",
+      "content": "As a service based in India, we may transfer your data to other countries for processing. To protect your information during international transfers, we implement the following safeguards:\n\n• Standard contractual clauses with all third-party service providers\n• Verification of adequate data protection certifications (like Privacy Shield or ISO certifications)\n• Obtaining explicit consent for international transfers where required\n• Implementation of strong encryption for data in transit and at rest\n• Regular audits of our data transfer mechanisms\n• Data minimization principles to limit what information is transferred\n• Processing data within India whenever possible\n\nWhen your information is transferred to or accessed from countries outside India, we ensure it receives an equivalent level of protection."
+    },
+    {
+      "id": "user_rights",
+      "title": "Your Privacy Rights",
+      "icon": "UserCheck",
+      "content": "As a DuckBuck user, you have the right to:\n\n• Access all personal data we hold about you\n• Request deletion of your account and associated data\n• Modify or correct your personal information\n• Export your data in a machine-readable format\n• Opt out of non-essential data collection\n• Update or correct your personal information\n• Restrict processing of your data\n• Object to certain types of processing\n• Withdraw consent for optional features\n• Set communication and discovery preferences\n• Control auto-connect permissions granularly\n• Request information about how your data is used\n\nTo exercise these rights, use the Privacy Controls in the app settings or contact our privacy team at help@duckbuck.app."
+    },
+    {
+      "id": "children",
+      "title": "Children's Privacy",
+      "icon": "User",
+      "content": "DuckBuck is not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13. If we discover that a child under 13 has provided us with personal information, we will promptly delete it. If you are a parent or guardian and believe your child has provided us with personal information, please contact us immediately at help@duckbuck.app.\n\nFor teen users (13-18), we implement additional privacy protections, including default private profiles, restricted discovery settings, and limited data collection. Parental consent is required for users aged 13-18 in jurisdictions where this is legally required."
+    },
+    {
+      "id": "data_retention",
+      "title": "Data Retention & Deletion",
+      "icon": "Trash",
+      "content": "DuckBuck Studios retains different types of data for varying lengths of time:\n\n• Account and profile information: Retained while your account is active\n• Location data: Processed in real-time and not stored beyond immediate use unless specifically enabled by user\n• Voice streams: Not stored beyond temporary buffering required for transmission\n• Usage statistics: Retained for up to 90 days, then anonymized\n• Device information: Updated with each login and retained while account is active\n\nWhen you delete your account, we initiate a 30-day grace period during which your data is marked for deletion but not yet permanently removed. After this 30-day period, all personal data associated with your account is permanently deleted from our systems, except where retention is required by law.\n\nCertain anonymized or aggregated information may be retained for analytical purposes even after account deletion, but this cannot be used to identify you."
+    },
+    {
+      "id": "cookies",
+      "title": "Mobile Device Data",
+      "icon": "Smartphone",
+      "content": "DuckBuck's mobile applications for iOS and Android do not use cookies, but do collect device information as described elsewhere in this policy.\n\nOur website (which is primarily for showcasing our app) does not use cookies or tracking technologies, as it serves only informational purposes.\n\nWe may use device identifiers (such as Advertising ID or IDFA) with your consent, primarily for analytics and app functionality. You can reset these identifiers through your device settings at any time."
+    },
+    {
+      "id": "updates",
+      "title": "Policy Updates",
+      "icon": "RefreshCw",
+      "content": "We may update this Privacy Policy periodically. The updated version will be indicated by an updated date at the top of this page. We encourage users to frequently check this page for any changes. You acknowledge and agree that it is your responsibility to review this Privacy Policy periodically and become aware of modifications.\n\nFor significant changes, we will provide notification through the app and/or email to ensure you remain informed about how we protect your data.\n\nQuestions or concerns about this privacy policy should be directed to help@duckbuck.app."
     }
   ]
 }

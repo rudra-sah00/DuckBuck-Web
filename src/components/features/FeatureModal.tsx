@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
+import { X, Check, ExternalLink, Wifi, Users, Lock, UserCheck } from 'lucide-react';
 import gsap from 'gsap';
 
 interface FeatureModalProps {
@@ -23,11 +23,27 @@ interface FeatureModalProps {
 export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   
+  // Mouse movement effect for modal
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springConfig = { damping: 25, stiffness: 200 };
+  const x = useSpring(mouseX, springConfig);
+  const y = useSpring(mouseY, springConfig);
+  
   // Set up GSAP animations when modal opens
   useEffect(() => {
     if (!isOpen || !modalRef.current) return;
     
     const modal = modalRef.current;
+    
+    // Handle mouse move for interactive gradient
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = modal.getBoundingClientRect();
+      mouseX.set(e.clientX - rect.left);
+      mouseY.set(e.clientY - rect.top);
+    };
+    
+    window.addEventListener('mousemove', handleMouseMove);
     
     // Create a staggered entrance animation for content elements
     gsap.fromTo(
@@ -79,14 +95,33 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
       });
     });
     
+    // Animated ripple effect for the internet connectivity visualization
+    const connIcon = modal.querySelector('.connectivity-icon');
+    if (connIcon) {
+      gsap.to(connIcon, {
+        scale: 1.2,
+        opacity: 0.7,
+        duration: 1,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+    }
+    
     return () => {
       // Clean up event listeners
+      window.removeEventListener('mousemove', handleMouseMove);
       benefitItems.forEach((item) => {
         item.removeEventListener('mouseenter', () => {});
         item.removeEventListener('mouseleave', () => {});
       });
     };
   }, [isOpen]);
+  
+  // Convert color classes to actual CSS variables for gradients
+  const getColorValue = (colorClass: string) => {
+    return colorClass.replace('text-', 'var(--color-');
+  };
   
   return (
     <AnimatePresence>
@@ -101,7 +136,7 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
             onClick={onClose}
           />
 
-          {/* Modal with 3D perspective effect - reduced size */}
+          {/* Modal with 3D perspective effect */}
           <motion.div
             ref={modalRef}
             initial={{ scale: 0.8, opacity: 0, y: 50, rotateX: -25 }}
@@ -133,18 +168,42 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
               perspective: "1500px",
               transformStyle: "preserve-3d"
             }}
-            className="fixed inset-0 flex items-center justify-center p-4 z-50"
+            className="fixed inset-0 flex items-center justify-center p-4 z-50 overflow-hidden"
           >
             <div className="relative overflow-hidden rounded-2xl bg-black/90 border border-white/10 p-5 shadow-2xl w-full max-w-lg mx-auto transform-gpu">
-              {/* Enhanced background gradient that blends with card color */}
-              <div 
+              {/* Enhanced Interactive background gradient that follows mouse */}
+              <motion.div 
                 className="absolute inset-0 opacity-30 pointer-events-none"
                 style={{
-                  background: `radial-gradient(circle at 50% 50%, ${feature.color.replace('text-', 'var(--')})}, transparent 70%), 
+                  background: `radial-gradient(circle at ${x.get()}px ${y.get()}px, ${getColorValue(feature.color)})} 0%, transparent 70%), 
                                linear-gradient(to bottom right, ${feature.gradient.replace('from-', 'var(--').replace('to-', 'var(--').replace('/20', '/10')})`,
                   filter: 'blur(30px)'
                 }}
               />
+              
+              {/* Animated connectivity patterns */}
+              <div className="absolute inset-0 overflow-hidden opacity-10 pointer-events-none">
+                {[...Array(8)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute w-[300px] h-[1px] bg-gradient-to-r from-transparent via-white to-transparent"
+                    style={{
+                      top: `${Math.random() * 100}%`,
+                      left: `-100px`,
+                      rotate: `${Math.random() * 20 - 10}deg`,
+                    }}
+                    animate={{
+                      x: ['-100%', '200%'],
+                    }}
+                    transition={{
+                      duration: Math.random() * 5 + 8,
+                      repeat: Infinity,
+                      ease: "linear",
+                      delay: Math.random() * 5
+                    }}
+                  />
+                ))}
+              </div>
               
               {/* More visible close button */}
               <motion.button
@@ -162,20 +221,96 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                   initial={{ rotate: -180, scale: 0 }}
                   animate={{ rotate: 0, scale: 1 }}
                   transition={{ type: "spring", damping: 10 }}
-                  className={`feature-icon p-3 rounded-xl ${feature.gradient}`}
+                  className={`feature-icon p-3 rounded-xl ${feature.gradient} relative`}
                 >
                   {feature.icon}
+                  
+                  {/* Animated ring pulse effect */}
+                  <motion.div
+                    className="absolute inset-0 rounded-xl border-2"
+                    style={{ borderColor: getColorValue(feature.color) }}
+                    animate={{ 
+                      scale: [1, 1.2, 1],
+                      opacity: [0.5, 0, 0.5]
+                    }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                  />
                 </motion.div>
-                <h3 className={`text-xl font-bold ${feature.color}`}>{feature.title}</h3>
+                <div>
+                  <h3 className={`text-xl font-bold ${feature.color}`}>{feature.title}</h3>
+                  <div className="flex items-center text-xs text-gray-400">
+                    <Wifi className="w-3 h-3 mr-1" /> Internet-based connectivity
+                  </div>
+                </div>
               </div>
 
-              {/* Content with staggered animations - shortened */}
-              <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+              {/* Content with staggered animations and scrolling */}
+              <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2 hide-scrollbar">
                 <motion.p
                   className="text-gray-300 text-base animate-in"
                 >
                   {feature.description}
                 </motion.p>
+
+                {/* Internet connectivity visualization with friends focus */}
+                <motion.div 
+                  className="animate-in bg-black/60 rounded-lg p-3 border border-[#3366FF]/20 relative overflow-hidden"
+                >
+                  <div className="flex items-center mb-2">
+                    <UserCheck className="w-4 h-4 mr-2 text-[#3366FF]" />
+                    <h4 className="text-sm font-semibold text-white">Friends-Only Communication</h4>
+                  </div>
+                  <div className="flex items-center justify-center py-3 relative">
+                    <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center">
+                      <Users className="w-4 h-4 text-[#3366FF]" />
+                    </div>
+                    
+                    {/* Animated connections */}
+                    {[...Array(3)].map((_, i) => (
+                      <motion.div 
+                        key={i}
+                        className="connectivity-icon absolute w-8 h-8 rounded-full border border-[#3366FF]/30"
+                        animate={{
+                          scale: [1, 1.8],
+                          opacity: [0.7, 0],
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          delay: i * 0.6,
+                          ease: "linear"
+                        }}
+                      />
+                    ))}
+                    
+                    <motion.div 
+                      className="absolute left-[60%] w-24 h-[2px]"
+                      style={{
+                        background: "linear-gradient(to right, #3366FF, transparent)"
+                      }}
+                    />
+                    
+                    <div className="absolute right-[10%] w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center">
+                      <motion.div
+                        animate={{ 
+                          scale: [1, 1.1, 1],
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      >
+                        {feature.icon}
+                      </motion.div>
+                    </div>
+                  </div>
+                  <p className="text-gray-400 text-xs">Connect only with approved contacts over secure internet channels</p>
+                </motion.div>
 
                 {feature.details && (
                   <>
@@ -187,8 +322,11 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                           <motion.li
                             key={index}
                             className="benefit-item flex items-center space-x-2 text-gray-300 p-1.5 rounded-lg transition-all duration-300 text-sm"
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.1 }}
                           >
-                            <div className={`w-2 h-2 rounded-full ${feature.color} flex-shrink-0`} />
+                            <Check className={`w-4 h-4 ${feature.color} flex-shrink-0`} />
                             <span>{benefit}</span>
                           </motion.li>
                         ))}
@@ -215,8 +353,9 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                             <motion.li
                               key={index}
                               className="flex items-center space-x-2 text-gray-300 text-sm"
+                              whileHover={{ x: 5 }}
                             >
-                              <div className="w-1.5 h-1.5 rounded-full bg-white/50" />
+                              <ExternalLink className="w-3 h-3 text-gray-400" />
                               <span>{feature}</span>
                             </motion.li>
                           ))}
@@ -225,9 +364,18 @@ export default function FeatureModal({ isOpen, onClose, feature }: FeatureModalP
                     )}
                   </>
                 )}
-                
-                {/* Try This Feature button removed */}
               </div>
+              
+              {/* Enhanced privacy notice */}
+              <motion.div
+                className="mt-4 pt-3 border-t border-white/10 text-xs text-gray-400 animate-in flex items-center"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8 }}
+              >
+                <Lock className="w-3 h-3 mr-1 text-[#3366FF]" />
+                No location data collected. Communications occur only between trusted contacts over secure internet channels.
+              </motion.div>
             </div>
           </motion.div>
         </>
