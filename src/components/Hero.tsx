@@ -217,7 +217,7 @@ export default function Hero() {
       <div className="relative flex-1 flex flex-col items-center justify-between py-10" style={{ zIndex: 2 }}>
         {!isMobile ? (
           <div className="w-full max-w-[800px] h-[300px] relative z-20">
-            <Spline scene="https://prod.spline.design/ezPlegSH30Yq07Lo/scene.splinecode" />
+            <Spline scene="/Duck.splinecode" />
             <div className="absolute bottom-4 right-4 w-36 h-12 bg-black/100 rounded-lg"></div>
           </div>
         ) : (
@@ -233,7 +233,7 @@ export default function Hero() {
           </motion.div>
         )}
 
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center my-4">
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center mt-8">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 opacity-0 animate-fadeIn">
             <FlowingColorText text="Connect Instantly," />
             <br />
@@ -245,8 +245,8 @@ export default function Hero() {
         </div>
 
         {!isMobile ? (
-          <div className="w-full max-w-[800px] h-[300px] relative z-20 -mt-5">
-            <Spline scene="https://prod.spline.design/lK7Ka4ac6wJh2fY3/scene.splinecode" />
+          <div className="w-full max-w-[800px] h-[300px] relative z-20 mt-8">
+            <Spline scene="/Buck.splinecode" />
             <div className="absolute bottom-4 right-4 w-36 h-12 bg-black/100 rounded-lg"></div>
           </div>
         ) : (
