@@ -257,13 +257,13 @@ export default function Features() {
   ), [handleFeatureSelect]);
   
   return (
-    <section id="features" className="py-20 bg-black relative overflow-hidden">
-      <div ref={containerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section id="features" className="py-12 md:py-16 pt-0 -mt-20 bg-black relative overflow-hidden">
+      <div ref={containerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-4">
         <motion.div 
           variants={titleVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
           <motion.h2 
             className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-purple-400 to-orange-400 bg-clip-text text-transparent"
