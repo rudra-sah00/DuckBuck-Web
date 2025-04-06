@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Instagram, Twitter, MapPin, CheckCircle, Mail, Heart, Linkedin } from 'lucide-react';
@@ -69,7 +68,7 @@ export default function Footer() {
               DuckBuck
             </h3>
             <p className="text-gray-400">
-              Connecting voices across the globe, one message at a time.
+              Live walkie-talkie communication over the internet, anytime, anywhere.
             </p>
             <motion.div 
               className="flex items-center space-x-2 text-gray-400 cursor-pointer group"
@@ -157,7 +156,7 @@ export default function Footer() {
           </motion.div>
         </div>
 
-        {/* Copyright section with new button */}
+        {/* Copyright section with Meet Our Team button */}
         <motion.div 
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -168,13 +167,14 @@ export default function Footer() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => navigate('/fun')}
-            className="mb-8 px-8 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold 
-                     hover:from-purple-500 hover:to-pink-500 transition-all duration-300 
-                     shadow-lg hover:shadow-purple-500/25"
+            onClick={() => navigate('/developers')}
+            className="mb-8 px-8 py-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold 
+                     hover:from-blue-500 hover:to-indigo-500 transition-all duration-300 
+                     shadow-lg hover:shadow-blue-500/25"
           >
-            Let's Fun! 🎮
+            Meet Our Team 👨‍💻
           </motion.button>
+          
           <p className="flex items-center justify-center gap-1">
             Made with <Heart className="h-4 w-4 text-red-500" /> in India
           </p>

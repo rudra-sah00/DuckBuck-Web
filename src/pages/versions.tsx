@@ -51,6 +51,7 @@ const ProgressIndicator: React.FC<{ progress: number }> = ({ progress }) => (
       }}
       viewport={{ once: false }}
       transition={{
+        opacity: { duration: 0.8 },
         filter: {
           duration: 2,
           repeat: Infinity,

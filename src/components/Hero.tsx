@@ -1,7 +1,10 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { motion, useAnimationFrame } from 'framer-motion';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Download, Globe, Users } from 'lucide-react';
 import Spline from '@splinetool/react-spline';
+import { FlowingColorText, InteractiveLogo } from './InteractiveText';
+import CookieConsent from './CookieConsent';
+import { CookiePreferences, initCookieManager } from '../utils/cookieManager';
 
 // Optimized wave background with reduced elements for better performance
 const WaveBackground = () => {
@@ -12,7 +15,7 @@ const WaveBackground = () => {
   // Throttle mouse move for better performance
   useEffect(() => {
     let lastUpdate = 0;
-    const throttleDelay = 16; // ~60fps
+    const throttleDelay = 50; // Increased throttle delay for better performance
     
     const handleMouseMove = (e: MouseEvent) => {
       const now = Date.now();
@@ -36,9 +39,108 @@ const WaveBackground = () => {
     };
   }, []);
 
-  // Reduced number of elements for better performance
-  const waveRows = 8; // Reduced from 12
-  const wavesPerRow = 30; // Reduced from 40
+  // Further reduced number of elements for better performance
+  const waveRows = 5; // Reduced from 8
+  const wavesPerRow = 20; // Reduced from 30
+  
+  // Memoize wave rows to prevent unnecessary re-renders
+  const waveRowElements = useMemo(() => {
+    return Array.from({ length: waveRows }).map((_, rowIndex) => {
+      const yPosition = (100 / (waveRows + 1)) * (rowIndex + 1);
+      
+      return (
+        <div 
+          key={`wave-row-${rowIndex}`} 
+          className="absolute left-0 right-0 flex justify-between"
+          style={{ top: `${yPosition}%` }}
+        >
+          {Array.from({ length: wavesPerRow }).map((_, waveIndex) => {
+            // Base height calculation
+            const baseHeight = 1 + (rowIndex % 3);
+            
+            return (
+              <div
+                key={`wave-${rowIndex}-${waveIndex}`}
+                className="bg-gradient-to-b from-purple-500/20 to-pink-500/20"
+                style={{
+                  width: '2px',
+                  height: `${baseHeight}px`,
+                  marginTop: '-0.5px',
+                  borderRadius: '1px',
+                  opacity: 0.2 + (rowIndex % 3) * 0.1
+                }}
+              />
+            );
+          })}
+        </div>
+      );
+    });
+  }, []);
+  
+  // Only render interactive elements near the mouse
+  const interactiveElements = useMemo(() => {
+    if (!containerRef.current) return null;
+    
+    const rect = containerRef.current.getBoundingClientRect();
+    const mouseX = mousePosition.x - rect.left;
+    const mouseY = mousePosition.y - rect.top;
+    
+    // Only render if mouse is inside container
+    if (mouseX < 0 || mouseX > rect.width || mouseY < 0 || mouseY > rect.height) {
+      return null;
+    }
+    
+    // Calculate row and wave index near mouse
+    const rowIndex = Math.floor((mouseY / rect.height) * waveRows);
+    const waveIndex = Math.floor((mouseX / rect.width) * wavesPerRow);
+    
+    // Only render waves in a small area around the mouse
+    const radius = 2; // How many waves to render around mouse
+    const interactiveWaves = [];
+    
+    for (let r = Math.max(0, rowIndex - radius); r <= Math.min(waveRows - 1, rowIndex + radius); r++) {
+      const yPosition = (100 / (waveRows + 1)) * (r + 1);
+      
+      for (let w = Math.max(0, waveIndex - radius); w <= Math.min(wavesPerRow - 1, waveIndex + radius); w++) {
+        // Calculate distance from mouse
+        const waveX = rect.width * (w + 0.5) / wavesPerRow;
+        const waveY = rect.height * yPosition / 100;
+        
+        const dx = mouseX - waveX;
+        const dy = mouseY - waveY;
+        const distance = Math.abs(dx) + Math.abs(dy);
+        
+        if (distance < 150) {
+          const factor = 1 - (distance / 150);
+          const baseHeight = 1 + (r % 3);
+          const height = baseHeight + (factor * 15);
+          
+          interactiveWaves.push(
+            <motion.div
+              key={`interactive-wave-${r}-${w}`}
+              className="absolute bg-gradient-to-b from-purple-500/20 to-pink-500/20"
+              style={{
+                width: '2px',
+                left: `${(w / wavesPerRow) * 100}%`,
+                top: `${yPosition}%`,
+                height: `${height}px`,
+                marginTop: '-0.5px',
+                borderRadius: '1px',
+              }}
+              animate={{
+                height,
+                opacity: 0.8,
+                backgroundColor: 'rgba(236, 72, 153, 0.4)',
+              }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+            />
+          );
+        }
+      }
+    }
+    
+    return interactiveWaves;
+  }, [mousePosition, waveRows, wavesPerRow]);
   
   return (
     <div 
@@ -46,85 +148,11 @@ const WaveBackground = () => {
       style={{ zIndex: 1 }} 
       ref={containerRef}
     >
-      {/* Subtle gradient overlay with will-change optimization */}
-      <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-transparent" 
-           style={{ 
-             backgroundPosition: `${mousePosition.x}px ${mousePosition.y}px`,
-             backgroundSize: '100% 100%',
-             transition: 'background-position 0.5s ease-out',
-             willChange: 'background-position'
-           }} 
-      />
+      {/* Static wave rows */}
+      {waveRowElements}
       
-      {/* Wave rows - optimized with fewer elements */}
-      {Array.from({ length: waveRows }).map((_, rowIndex) => {
-        const yPosition = (100 / (waveRows + 1)) * (rowIndex + 1);
-        
-        return (
-          <div 
-            key={`wave-row-${rowIndex}`} 
-            className="absolute left-0 right-0 flex justify-between"
-            style={{ top: `${yPosition}%` }}
-          >
-            {Array.from({ length: wavesPerRow }).map((_, waveIndex) => {
-              // Calculate distance from mouse - optimized calculation
-              const getDistanceFromMouse = () => {
-                if (!containerRef.current) return 1000;
-                
-                const rect = containerRef.current.getBoundingClientRect();
-                const waveX = rect.left + (rect.width * (waveIndex + 0.5) / wavesPerRow);
-                const waveY = rect.top + (rect.height * yPosition / 100);
-                
-                // Use approximation for better performance
-                const dx = mousePosition.x - waveX;
-                const dy = mousePosition.y - waveY;
-                // Faster approximation of distance
-                return Math.abs(dx) + Math.abs(dy);
-              };
-              
-              const distance = getDistanceFromMouse();
-              const isNearMouse = distance < 150;
-              
-              // Calculate wave height based on mouse position and row
-              const getWaveHeight = () => {
-                const baseHeight = 1 + (rowIndex % 3);
-                
-                if (isNearMouse) {
-                  const factor = 1 - (distance / 150);
-                  return baseHeight + (factor * 15);
-                }
-                
-                return baseHeight;
-              };
-              
-              return (
-                <motion.div
-                  key={`wave-${rowIndex}-${waveIndex}`}
-                  className="bg-gradient-to-b from-purple-500/20 to-pink-500/20"
-                  style={{
-                    width: '2px',
-                    height: `${getWaveHeight()}px`,
-                    marginTop: '-0.5px',
-                    borderRadius: '1px',
-                    willChange: isNearMouse ? 'height, opacity' : 'auto'
-                  }}
-                  animate={{
-                    height: getWaveHeight(),
-                    opacity: isNearMouse ? 0.8 : 0.2 + (rowIndex % 3) * 0.1,
-                    backgroundColor: isNearMouse ? 'rgba(236, 72, 153, 0.4)' : undefined,
-                  }}
-                  transition={{ 
-                    duration: 0.3, 
-                    ease: "easeOut",
-                    // Only animate if near mouse for better performance
-                    height: { duration: isNearMouse ? 0.3 : 0 }
-                  }}
-                />
-              );
-            })}
-          </div>
-        );
-      })}
+      {/* Interactive elements - only rendered near mouse */}
+      {interactiveElements}
       
       {/* Click ripple effect - only render when needed */}
       {clicked && (
@@ -143,124 +171,148 @@ const WaveBackground = () => {
         />
       )}
       
-      {/* Optimized cursor glow */}
+      {/* Optimized cursor glow - only render when mouse moves */}
       <motion.div
         className="absolute w-[100px] h-[100px] rounded-full bg-gradient-radial from-pink-500/10 to-transparent pointer-events-none"
         style={{
           mixBlendMode: 'plus-lighter',
-          willChange: 'transform'
-        }}
-        animate={{
           left: mousePosition.x - 50,
           top: mousePosition.y - 50,
-        }}
-        transition={{ 
-          duration: 0.1,
-          ease: "linear"
         }}
       />
     </div>
   );
 };
 
-// Flowing color text component with much slower animation
-const FlowingColorText = ({ text, className }: { text: string, className?: string }) => {
-  const [colorOffset, setColorOffset] = useState(0);
-  const speed = 0.05; // Much slower speed (reduced from 0.5)
-  
-  // Use animation frame for smooth animation
-  useAnimationFrame((time) => {
-    setColorOffset((time * speed) % 360);
-  });
-  
-  return (
-    <span 
-      className={`${className || ''} inline-block relative overflow-hidden`}
-      style={{ 
-        backgroundImage: `linear-gradient(90deg, 
-          hsl(${colorOffset}, 100%, 65%), 
-          hsl(${(colorOffset + 30) % 360}, 100%, 65%), 
-          hsl(${(colorOffset + 60) % 360}, 100%, 65%), 
-          hsl(${(colorOffset + 90) % 360}, 100%, 65%), 
-          hsl(${(colorOffset + 120) % 360}, 100%, 65%))`,
-        backgroundSize: '500% 100%',
-        backgroundClip: 'text',
-        WebkitBackgroundClip: 'text',
-        color: 'transparent',
-        WebkitTextFillColor: 'transparent',
-        transition: 'background-position 0.5s ease'
-      }}
-    >
-      {text}
-    </span>
-  );
-};
-
 export default function Hero() {
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 700);
+  const [isMobile, setIsMobile] = useState(false);
+  const [splineLoading, setSplineLoading] = useState(true);
+  
+  // Initialize cookie manager on component mount
+  useEffect(() => {
+    initCookieManager();
+  }, []);
+  
+  // Handle analytics setup based on cookie consent
+  const handleCookieAccept = (preferences: CookiePreferences) => {
+    // The cookieManager utility handles all the consent management
+    // No need for additional implementation here as it's handled by the utility
+    console.log('Cookie preferences updated:', preferences);
+  };
 
   useEffect(() => {
+    // Safe client-side initialization
+    setIsMobile(window.innerWidth <= 700);
+    
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 700);
     };
 
-    window.addEventListener('resize', handleResize);
+    // Throttle resize events
+    let resizeTimer: NodeJS.Timeout;
+    const throttledResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(handleResize, 100);
+    };
+
+    window.addEventListener('resize', throttledResize);
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', throttledResize);
+      clearTimeout(resizeTimer);
     };
   }, []);
+
+  // Memoize static content
+  const mobileContent = useMemo(() => (
+    <>
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center"
+      >
+        <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mt-20`}>
+          DUCK
+        </div>
+      </motion.div>
+      
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-[800px] h-[300px] relative z-20 -mt-5 flex justify-center items-center"
+      >
+        <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600`}>
+          BUCK
+        </div>
+      </motion.div>
+    </>
+  ), []);
 
   return (
     <section className="relative min-h-screen flex flex-col justify-between pt-16 overflow-hidden bg-black">
       <WaveBackground />
-      <div className="relative flex-1 flex flex-col items-center justify-between py-10" style={{ zIndex: 2 }}>
+      <div className="relative flex-1 flex flex-col items-center justify-center py-10" style={{ zIndex: 2 }}>
+        {/* Show Spline model and Interactive Logo */}
         {!isMobile ? (
-          <div className="w-full max-w-[800px] h-[300px] relative z-20">
-            <Spline scene="/Duck.splinecode" />
-            <div className="absolute bottom-4 right-4 w-36 h-12 bg-black/100 rounded-lg"></div>
+          <div className="flex flex-col items-center justify-center min-h-[90vh]">
+            {/* Adjusted layout to fit in single screen without scrolling */}
+            <div className="flex flex-col items-center justify-between h-full">
+              {/* Spline Model - reduced height */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1 }}
+                className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center"
+              >
+                {/* Loading indicator */}
+                {splineLoading && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                      className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full"
+                    />
+                  </div>
+                )}
+                
+                <Spline
+                  scene="/welcome.splinecode"
+                  onLoad={() => setSplineLoading(false)}
+                  style={{ width: '100%', height: '100%' }}
+                />
+              </motion.div>
+              
+              {/* Interactive DuckBuck Text - moved up with less margin */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.2, delay: 0.5 }}
+                className="w-full max-w-[800px] relative z-30 flex justify-center items-center mb-16"
+              >
+                <InteractiveLogo />
+              </motion.div>
+            </div>
           </div>
         ) : (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center"
-          >
-            <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mt-20`}>
-              DUCK
-            </div>
-          </motion.div>
+          mobileContent
         )}
 
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center mt-8">
+        {/* Content appears after scrolling */}
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center mt-20 pt-20">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 opacity-0 animate-fadeIn">
             <FlowingColorText text="Connect Instantly," />
             <br />
             <FlowingColorText text="Speak Globally" />
           </h1>
           <p className="text-xl md:text-2xl max-w-3xl mx-auto opacity-0 animate-fadeIn animation-delay-300">
-            <span className="text-white">Experience real-time Voice Messaging that keeps you connected. Talk to anyone, anytime, instantly.</span>
+            <FlowingColorText 
+              text="Experience real-time Voice Messaging that keeps you connected. Talk to anyone, anytime, instantly." 
+              colorScheme="voice"
+            />
           </p>
         </div>
-
-        {!isMobile ? (
-          <div className="w-full max-w-[800px] h-[300px] relative z-20 mt-8">
-            <Spline scene="/Buck.splinecode" />
-            <div className="absolute bottom-4 right-4 w-36 h-12 bg-black/100 rounded-lg"></div>
-          </div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="w-full max-w-[800px] h-[300px] relative z-20 -mt-5 flex justify-center items-center"
-          >
-            <div className={`text-[27vw] font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600`}>
-              BUCK
-            </div>
-          </motion.div>
-        )}
       </div>
 
       <div className="relative z-30 py-8" style={{ zIndex: 2 }}>
@@ -308,6 +360,9 @@ export default function Hero() {
           </div>
         </div>
       </div>
+      
+      {/* Add Cookie Consent Banner */}
+      <CookieConsent onAccept={handleCookieAccept} />
     </section>
   );
 }

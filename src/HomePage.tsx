@@ -2,7 +2,6 @@ import { Helmet } from "react-helmet-async";
 import Features from "./components/features/Features";
 import Hero from "./components/Hero"; 
 import Reviews from "./components/Reviews";
-import ReviewCarousel from "./components/ReviewCarousel";
 import HowItWorks from "./components/HowItWorks";
 
 const HomePage = () => {
@@ -34,10 +33,6 @@ const HomePage = () => {
 
         <section id="features" className="relative z-20 py-20">
           <Features />
-        </section>
-
-        <section id="testimonials" className="relative z-20 py-20">
-          <ReviewCarousel />
         </section>
 
         <section id="reviews" className="relative z-20 py-20">

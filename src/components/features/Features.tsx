@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Radio, MessageSquare, Lock, Bell, Shield, Users, Headphones } from 'lucide-react';
-import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import FeatureModal from './FeatureModal';
 import { AnimatePresence } from 'framer-motion';
+import { Suspense } from 'react';
 
+// Move features array outside component to prevent recreation on render
 const features = [
   {
     icon: <Radio className="h-10 w-10" />,
@@ -133,14 +135,14 @@ const features = [
   }
 ];
 
-// Animation variants
+// Simplified animation variants
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.3
+      staggerChildren: 0.1,
+      delayChildren: 0.2
     }
   }
 };
@@ -148,78 +150,63 @@ const containerVariants = {
 const cardVariants = {
   hidden: { 
     opacity: 0,
-    y: 50,
-    scale: 0.95
+    y: 30,
   },
   visible: { 
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 12
+      type: "tween",
+      duration: 0.4
     }
   }
 };
 
+// Feature card component for better memoization
+const FeatureCard = React.memo(({ feature, index, onClick }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+  
+  return (
+    <motion.div
+      ref={ref}
+      variants={cardVariants}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+      className="relative group"
+      onClick={() => onClick(feature, index)}
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "tween", duration: 0.2 }}
+    >
+      <div className={`h-full rounded-2xl p-6 bg-gradient-to-br ${feature.gradient} cursor-pointer border border-white/5`}>
+        <div className="flex items-center mb-3">
+          <div className={`mr-3 ${feature.color}`}>
+            {feature.icon}
+          </div>
+          <h3 className={`text-xl font-bold ${feature.color}`}>{feature.title}</h3>
+        </div>
+        <p className="text-gray-300 text-sm">{feature.description}</p>
+      </div>
+    </motion.div>
+  );
+});
+
+FeatureCard.displayName = 'FeatureCard';
+
 export default function Features() {
-  const [selectedFeature, setSelectedFeature] = useState<(typeof features)[0] | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const { scrollYProgress } = useScroll();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [selectedFeature, setSelectedFeature] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"]
+  });
+  
+  // Using useInView with a higher threshold to delay loading animations
   const isInView = useInView(containerRef, { once: false, amount: 0.2 });
   
-  // Mouse tracking for hover effects
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 50, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 50, damping: 20 });
-  
-  // Parallax and scale effects
-  const y = useTransform(scrollYProgress, [0, 1], [0, -30]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1, 1.02, 0.98]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  
-  // Handle mouse move for container
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      mouseX.set(e.clientX - rect.left);
-      mouseY.set(e.clientY - rect.top);
-    };
-    
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  // Handle feature selection with the card index
-  const handleFeatureSelect = (feature: typeof features[0], index: number) => {
-    setSelectedFeature(feature);
-    setSelectedIndex(index);
-  };
-  
-  // Reset selection when modal is closed
-  const handleCloseModal = () => {
-    setSelectedFeature(null);
-    setSelectedIndex(null);
-  };
-
-  // Title animation variants
-  const titleVariants = {
-    hidden: { opacity: 0, y: -20 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: "easeOut"
-      }
-    }
-  };
-  
-  // Animated gradient for title
+  // Use transform only for the title to reduce GPU load
   const gradientTransform = useTransform(
     scrollYProgress,
     [0, 0.5, 1],
@@ -230,144 +217,88 @@ export default function Features() {
     ]
   );
 
+  // Handle feature selection with the card index, memoized to prevent recreating on render
+  const handleFeatureSelect = useCallback((feature, index) => {
+    setSelectedFeature(feature);
+    setSelectedIndex(index);
+  }, []);
+  
+  // Reset selection when modal is closed, memoized to prevent recreating on render
+  const handleCloseModal = useCallback(() => {
+    setSelectedFeature(null);
+    setSelectedIndex(null);
+  }, []);
+
+  // Title animation variants - simplified
+  const titleVariants = {
+    hidden: { opacity: 0, y: -20 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: {
+        duration: 0.5,
+        ease: "easeOut"
+      }
+    }
+  };
+
+  // Memoize the grid to prevent unnecessary re-renders
+  const featureGrid = useMemo(() => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {features.map((feature, index) => (
+        <FeatureCard
+          key={index}
+          feature={feature}
+          index={index}
+          onClick={handleFeatureSelect}
+        />
+      ))}
+    </div>
+  ), [handleFeatureSelect]);
+  
   return (
-    <section id="features" className="py-24 bg-black relative overflow-hidden">
+    <section id="features" className="py-20 bg-black relative overflow-hidden">
       <div ref={containerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div 
           variants={titleVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
-          className="text-center mb-20"
+          className="text-center mb-16"
         >
           <motion.h2 
-            className="text-5xl md:text-6xl lg:text-7xl font-bold mb-8 bg-gradient-to-r from-cyan-400 via-purple-400 to-orange-400 bg-clip-text text-transparent"
+            className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-purple-400 to-orange-400 bg-clip-text text-transparent"
             style={{
               backgroundImage: gradientTransform
             }}
           >
             Next-Gen Voice Communication
           </motion.h2>
-          <motion.p 
-            className="text-gray-400 text-xl md:text-2xl max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-          >
-            Private, secure, internet-based voice messaging with your trusted contacts
-          </motion.p>
+          <p className="text-gray-400 max-w-2xl mx-auto">
+            A modern internet-based platform that respects your privacy while providing seamless communication options
+          </p>
         </motion.div>
-
+        
         <motion.div 
-          style={{ y, scale }}
-          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8"
           variants={containerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
+          className="relative"
         >
-          {features.map((feature, index) => (
-            <motion.div 
-              key={index}
-              className={`group cursor-pointer ${selectedIndex === index ? 'ring-2 ring-offset-2 ring-offset-black' : ''}`}
-              variants={cardVariants}
-              onClick={() => handleFeatureSelect(feature, index)}
-              whileHover={{ 
-                scale: 1.02,
-                y: -8,
-                transition: { type: "spring", stiffness: 400, damping: 10 }
-              }}
-              animate={selectedIndex === index ? {
-                scale: [1, 1.05, 1],
-                transition: { duration: 0.5 }
-              } : {}}
-            >
-              <motion.div 
-                className="relative h-full p-8 rounded-2xl border border-white/10 backdrop-blur-sm
-                         transform-gpu transition-all duration-500 overflow-hidden bg-black"
-                whileHover={{ boxShadow: `0 0 30px ${feature.color.replace('text-', 'rgb(var(--color-')})` }}
-              >
-                {/* Animated Background with improved gradient */}
-                <motion.div 
-                  className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-                  animate={{
-                    background: [
-                      `linear-gradient(to bottom right, ${feature.gradient.replace('from-', 'var(--color-').replace('to-', 'var(--color-')})`,
-                      `linear-gradient(to top left, ${feature.gradient.replace('from-', 'var(--color-').replace('to-', 'var(--color-')})`
-                    ]
-                  }}
-                  transition={{ duration: 3, repeat: Infinity, repeatType: "reverse" }}
-                />
-                
-                {/* Icon Container with Enhanced Effects */}
-                <div className="relative mb-6 z-10">
-                  <motion.div 
-                    className={`relative w-20 h-20 rounded-xl bg-white/5 p-4
-                                transform-gpu group-hover:scale-110 group-hover:rotate-6 
-                                transition-transform duration-500 ${feature.color}
-                                before:absolute before:inset-0 before:rounded-xl before:bg-current before:opacity-20`}
-                    whileHover={{ 
-                      rotate: [0, 5, -5, 0],
-                      transition: { duration: 1.5, repeat: Infinity }
-                    }}
-                  >
-                    <motion.div
-                      animate={{ scale: [1, 1.1, 1], rotate: [0, 5, 0, -5, 0] }}
-                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                      {feature.icon}
-                    </motion.div>
-                    
-                    {/* Animated Ring */}
-                    <motion.div 
-                      className="absolute -inset-1 rounded-xl border border-current opacity-0 group-hover:opacity-20 transition-all duration-500"
-                      animate={{ scale: [1, 1.1, 1] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                    />
-                  </motion.div>
-                </div>
-
-                {/* Content with Gradient Text */}
-                <motion.h3 
-                  className={`text-2xl font-semibold mb-4 ${feature.color} relative z-10`}
-                  animate={{ scale: [1, 1.02, 1] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  {feature.title}
-                </motion.h3>
-                <p className="text-gray-400 text-lg mb-4 relative z-10">
-                  {feature.description}
-                </p>
-
-                {/* Learn More Button with Enhanced Hover Effect */}
-                <motion.div
-                  className={`flex items-center text-base ${feature.color} opacity-60 group-hover:opacity-100
-                           group/btn transition-all duration-300 relative z-10`}
-                  whileHover={{ x: 5 }}
-                >
-                  Learn more 
-                  <motion.span 
-                    className="ml-2 transform"
-                    animate={{ x: [0, 5, 0] }}
-                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    →
-                  </motion.span>
-                </motion.div>
-              </motion.div>
-            </motion.div>
-          ))}
+          {featureGrid}
         </motion.div>
       </div>
       
-      {/* Modal with animation tied to card */}
-      <AnimatePresence mode="wait">
-        {selectedFeature && (
-          <FeatureModal
-            isOpen={true}
-            onClose={handleCloseModal}
-            feature={selectedFeature}
-          />
-        )}
-      </AnimatePresence>
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {selectedFeature && (
+            <FeatureModal
+              isOpen={!!selectedFeature}
+              onClose={handleCloseModal}
+              feature={selectedFeature}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
     </section>
   );
 }
