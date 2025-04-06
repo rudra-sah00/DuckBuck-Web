@@ -202,12 +202,7 @@ const MobileProcessStep = memo(({
   const iconColor = getColorFromClass(step.color);
   
   return (
-    <motion.div
-      className="mobile-step"
-      initial={{ opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-    >
+    <div className="mobile-step">
       <div className="flex items-center bg-black/30 rounded-xl p-4 border border-white/10">
         <div className="flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center bg-black/50 border border-white/10 relative" 
              style={{ boxShadow: `0 0 10px ${iconColor}30` }}>
@@ -231,7 +226,7 @@ const MobileProcessStep = memo(({
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 });
 
@@ -250,9 +245,8 @@ export default function HowItWorks() {
   // Detect mobile devices
   useEffect(() => {
     const checkMobile = () => {
-      // More aggressive mobile detection
-      const isMobileDevice = window.innerWidth < 992; // Increased from 768 to catch more devices
-      console.log("Screen width:", window.innerWidth, "Setting mobile mode:", isMobileDevice);
+      // More aggressive mobile detection - simplified and more reliable
+      const isMobileDevice = window.innerWidth < 1024; // Increased threshold for more reliable detection
       setIsMobile(isMobileDevice);
     };
     
@@ -315,7 +309,7 @@ export default function HowItWorks() {
       const masterTimeline = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top top",
+          start: "top-=20px top",
           end: "+=80%", // Further reduced to minimize gap
           pin: true,     // Keep the pin for the scroll-stop effect on desktop
           anticipatePin: 1,
@@ -436,9 +430,9 @@ export default function HowItWorks() {
           <motion.div
             ref={headerRef}
             className="text-center mb-12"
-            initial={{ opacity: 0, y: -20 }}
-            animate={isHeaderInView ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 1, y: 0 }} // Force visible on mobile 
+            animate={{ opacity: 1, y: 0 }}  // Always visible on mobile
+            transition={{ duration: 0.3 }}
           >
             <h2 className="text-3xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
               How Real-Time Voice Works
@@ -463,19 +457,17 @@ export default function HowItWorks() {
 
         {/* Process flow visualization */}
         {isMobile ? (
-          <motion.div 
+          <div 
             className="relative mb-8 p-2 rounded-lg"
             ref={processStepsRef}
-            initial={{ opacity: 1 }} // Force visible
-            animate={{ opacity: 1 }}  // Always visible
-            transition={{ duration: 0.5 }}
             style={{ 
               background: 'rgba(0,0,0,0.2)', 
               border: '1px solid rgba(255,255,255,0.1)',
               boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
-              minHeight: '50px', // Ensure visibility even if empty
-              visibility: 'visible', // Force visibility
-              display: 'block' // Force block display
+              minHeight: '50px',
+              visibility: 'visible',
+              display: 'block',
+              opacity: 1
             }}
           >
             <div className="block">
@@ -485,12 +477,12 @@ export default function HowItWorks() {
                     key={index} 
                     step={step} 
                     index={index} 
-                    isInView={true} // Force always visible
+                    isInView={true}
                   />
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         ) : (
           <div className="relative mb-12 sm:mb-20 opacity-0 transform translate-y-4" ref={processStepsRef}>
             {/* Mobile view - vertical process */}
@@ -585,12 +577,9 @@ export default function HowItWorks() {
         
         {/* Benefits section - optimized for both mobile and desktop */}
         {isMobile ? (
-          <motion.div
+          <div
             ref={benefitsRef}
             className="grid grid-cols-1 gap-5 mt-6"
-            initial={{ opacity: 0, y: 30 }}
-            animate={isBenefitsInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.5 }}
           >
             {benefitsData.map((benefit, index) => {
               // Map color class to actual CSS color
@@ -621,14 +610,11 @@ export default function HowItWorks() {
                   className="benefit-card bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10"
                   style={{
                     visibility: 'visible',
-                    opacity: 1
+                    opacity: 1,
+                    transform: 'none'
                   }}
                 >
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                  >
+                  <div>
                     <div 
                       className="w-10 h-10 rounded-full flex items-center justify-center mb-3"
                       style={{ backgroundColor: bgColor }}
@@ -646,11 +632,11 @@ export default function HowItWorks() {
                     </div>
                     <h3 className="text-base font-semibold text-white mb-1">{benefit.title}</h3>
                     <p className="text-sm text-gray-400">{benefit.description}</p>
-                  </motion.div>
+                  </div>
                 </div>
               );
             })}
-          </motion.div>
+          </div>
         ) : (
           <div
             ref={benefitsRef}
