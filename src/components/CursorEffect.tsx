@@ -2,6 +2,10 @@ import React, { useEffect } from 'react';
 
 const CursorEffect = () => {
   useEffect(() => {
+    // Check if device is mobile or tablet - disable cursor effect for these devices
+    const isMobile = window.innerWidth < 1024;
+    if (isMobile) return; // Don't initialize cursor effect on mobile
+
     const cursor = document.createElement('div');
     cursor.classList.add('custom-cursor');
     const cursorDot = document.createElement('div');
@@ -59,10 +63,23 @@ const CursorEffect = () => {
     const observer = new MutationObserver(addHoverEffects);
     observer.observe(document.body, { childList: true, subtree: true });
 
+    // Also disable cursor effect if window is resized to mobile size
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        document.body.removeChild(cursor);
+        document.body.removeChild(cursorDot);
+        document.removeEventListener('mousemove', moveCursor);
+        observer.disconnect();
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+
     return () => {
       document.removeEventListener('mousemove', moveCursor);
-      document.body.removeChild(cursor);
-      document.body.removeChild(cursorDot);
+      window.removeEventListener('resize', handleResize);
+      if (document.body.contains(cursor)) document.body.removeChild(cursor);
+      if (document.body.contains(cursorDot)) document.body.removeChild(cursorDot);
       observer.disconnect();
     };
   }, []);

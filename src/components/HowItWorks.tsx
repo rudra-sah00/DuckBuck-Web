@@ -563,7 +563,7 @@ export default function HowItWorks() {
                         <div className="flex-shrink-0 w-4 sm:w-6">
                           <ConnectingArrow 
                             color={`var(--${step.color.replace('text-', '')})`} 
-                            isAnimating={isInView && stepRefs.current[index]?.style.opacity > 0.5} 
+                            isAnimating={isInView && Number(stepRefs.current[index]?.style.opacity || 0) > 0.5} 
                           />
                         </div>
                       )}

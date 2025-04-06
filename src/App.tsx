@@ -15,8 +15,7 @@ const VersionPage = lazy(() => import('./pages/versions'));
 const PrivacyPolicy = lazy(() => import('./pages/privacy_policy'));
 const TermsOfService = lazy(() => import('./pages/terms_of_service'));
 const ContactUs = lazy(() => import('./pages/contact_us'));
-const NotFound = lazy(() => import('./pages/404'));
-const Interactive = lazy(() => import('./pages/Interactive'));
+const NotFound = lazy(() => import('./pages/404')); 
 const DevelopersPage = lazy(() => import('./pages/developers'));
 
 // Simple loading fallback for lazy-loaded components
@@ -67,8 +66,7 @@ function App() {
                         <Route path="/versions" element={<VersionPage />} />
                         <Route path="/privacy" element={<PrivacyPolicy />} />
                         <Route path="/terms" element={<TermsOfService />} />
-                        <Route path="/contact-us" element={<ContactUs />} />
-                        <Route path="/fun" element={<Interactive />} />
+                        <Route path="/contact-us" element={<ContactUs />} /> 
                         <Route path="/developers" element={<DevelopersPage />} />
                         {/* Handle all auth callback URLs */}
                         <Route path="/__/*" element={<Navigate to="/" />} />

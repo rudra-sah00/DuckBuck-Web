@@ -11,9 +11,27 @@ const WaveBackground = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [clicked, setClicked] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  
+  // Check for mobile devices
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+    
+    // Initial check
+    checkMobile();
+    
+    // Listen for resize
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
   
   // Throttle mouse move for better performance
   useEffect(() => {
+    // Skip mouse event listeners on mobile
+    if (isMobile) return;
+    
     let lastUpdate = 0;
     const throttleDelay = 50; // Increased throttle delay for better performance
     
@@ -37,11 +55,11 @@ const WaveBackground = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('click', handleClick);
     };
-  }, []);
+  }, [isMobile]);
 
   // Further reduced number of elements for better performance
-  const waveRows = 5; // Reduced from 8
-  const wavesPerRow = 20; // Reduced from 30
+  const waveRows = isMobile ? 3 : 5; // Even fewer rows on mobile
+  const wavesPerRow = isMobile ? 10 : 20; // Even fewer waves on mobile
   
   // Memoize wave rows to prevent unnecessary re-renders
   const waveRowElements = useMemo(() => {
@@ -75,11 +93,12 @@ const WaveBackground = () => {
         </div>
       );
     });
-  }, []);
+  }, [waveRows, wavesPerRow]);
   
-  // Only render interactive elements near the mouse
+  // Only render interactive elements near the mouse if not on mobile
   const interactiveElements = useMemo(() => {
-    if (!containerRef.current) return null;
+    // Skip interactive elements on mobile
+    if (isMobile || !containerRef.current) return null;
     
     const rect = containerRef.current.getBoundingClientRect();
     const mouseX = mousePosition.x - rect.left;
@@ -140,7 +159,7 @@ const WaveBackground = () => {
     }
     
     return interactiveWaves;
-  }, [mousePosition, waveRows, wavesPerRow]);
+  }, [mousePosition, waveRows, wavesPerRow, isMobile]);
   
   return (
     <div 
@@ -151,11 +170,11 @@ const WaveBackground = () => {
       {/* Static wave rows */}
       {waveRowElements}
       
-      {/* Interactive elements - only rendered near mouse */}
+      {/* Interactive elements - only rendered near mouse and only on desktop */}
       {interactiveElements}
       
-      {/* Click ripple effect - only render when needed */}
-      {clicked && (
+      {/* Click ripple effect - only render when needed and not on mobile */}
+      {clicked && !isMobile && (
         <motion.div
           className="absolute rounded-full border-2 border-pink-500/30 pointer-events-none"
           style={{
@@ -171,15 +190,17 @@ const WaveBackground = () => {
         />
       )}
       
-      {/* Optimized cursor glow - only render when mouse moves */}
-      <motion.div
-        className="absolute w-[100px] h-[100px] rounded-full bg-gradient-radial from-pink-500/10 to-transparent pointer-events-none"
-        style={{
-          mixBlendMode: 'plus-lighter',
-          left: mousePosition.x - 50,
-          top: mousePosition.y - 50,
-        }}
-      />
+      {/* Optimized cursor glow - only render when mouse moves and not on mobile */}
+      {!isMobile && (
+        <motion.div
+          className="absolute w-[100px] h-[100px] rounded-full bg-gradient-radial from-pink-500/10 to-transparent pointer-events-none"
+          style={{
+            mixBlendMode: 'plus-lighter',
+            left: mousePosition.x - 50,
+            top: mousePosition.y - 50,
+          }}
+        />
+      )}
     </div>
   );
 };
