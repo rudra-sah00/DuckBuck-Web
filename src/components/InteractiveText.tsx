@@ -1,5 +1,7 @@
+"use client";
+
 import React, { useState, useEffect } from 'react';
-import { motion, useAnimationFrame, useMotionValue, useTransform, useAnimation, AnimatePresence } from 'framer-motion';
+import { motion, useMotionValue, useTransform, useAnimation, AnimatePresence } from 'framer-motion';
 
 // Production-optimized letter component with advanced hover effects
 export const InteractiveLetter = ({ 
@@ -218,7 +220,7 @@ export const InteractiveLetter = ({
         {isHovered && (
           <motion.div
             initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 0.5, scale: 1.5 }}
+            animate={{ opacity: 0.3, scale: 1.2 }}
             exit={{ opacity: 0, scale: 0.5 }}
             transition={{ duration: 0.3 }}
             style={{
@@ -226,13 +228,12 @@ export const InteractiveLetter = ({
               top: '50%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
-              width: '150%',
-              height: '150%',
+              width: '120%',
+              height: '120%',
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%)',
+              background: 'radial-gradient(circle, rgba(123, 31, 162, 0.1) 0%, rgba(0, 0, 0, 0) 70%)',
               pointerEvents: 'none',
               zIndex: -1,
-              mixBlendMode: 'plus-lighter',
               willChange: 'transform, opacity'
             }}
           />

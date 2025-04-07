@@ -1,65 +1,52 @@
+"use client";
+
+import React from 'react';
 import { motion } from 'framer-motion';
+import { ExternalLink } from 'lucide-react';
 
 export default function Reviews() {
+  // Redirect to Play Store review page
   const handleRedirect = () => {
-    // Redirect to external review site
-    window.open('https://g.page/r/CZrXWd-o-ADEEB0/review', '_blank');
+    window.open('https://play.google.com/store/apps/details?id=com.duckbuck.app', '_blank');
   };
 
   return (
-    <section id="reviews" className="py-24">
-      <motion.div 
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6 }}
-      >
-        <motion.div 
-          className="text-center mb-16"
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
-        >
+    <section id="reviews" className="py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl mx-auto text-center">
           <motion.h2 
-            className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-6"
-            animate={{
-              backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-            }}
-            transition={{
-              duration: 5,
-              repeat: Infinity,
-              ease: "linear"
-            }}
-            style={{ backgroundSize: "200% 100%" }}
+            className="text-4xl md:text-5xl font-bold text-white mb-6"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
           >
-            Share Your Experience
+            Share Your Review
           </motion.h2>
-          <motion.p 
-            className="text-gray-400 text-xl md:text-2xl max-w-2xl mx-auto"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
+          
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-8 flex justify-center"
           >
-            Let us know what you think about DuckBuck
-          </motion.p>
-        </motion.div>
-
-        {/* Redirect Button */}
-        <div className="max-w-2xl mx-auto mb-12 relative z-50">
-          <motion.button
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleRedirect}
-            className="w-full p-4 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 text-white 
-                     flex items-center justify-center space-x-3 transform-gpu transition-all duration-300
-                     hover:shadow-lg hover:shadow-purple-500/25 relative group isolate"
-            style={{ zIndex: 50 }}
-          >
-            <div className="absolute inset-0 rounded-2xl bg-white/10 opacity-0 group-hover:opacity-20 transition-opacity"></div>
-            <span>Share Your Review</span>
-          </motion.button>
+            <motion.button
+              whileHover={{ 
+                scale: 1.05,
+                boxShadow: "0 0 25px rgba(79, 70, 229, 0.6)"
+              }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleRedirect}
+              className="px-12 py-5 w-full max-w-md rounded-xl bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 text-white 
+                       font-medium text-lg flex items-center justify-center space-x-3"
+            >
+              <span>Write a Review</span>
+              <ExternalLink className="h-5 w-5" />
+            </motion.button>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
-}
+} 

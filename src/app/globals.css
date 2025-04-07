@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --foreground: #ffffff;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Essential animations consolidated */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 5px rgba(177, 77, 201, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(177, 77, 201, 0.5); }
+  100% { box-shadow: 0 0 5px rgba(177, 77, 201, 0.3); }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes scroll-indicator {
+  0%, 100% {
+    opacity: 0.5;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes tap-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.5) rotate(-10deg); }
+  50% { transform: scale(0.9) rotate(10deg); }
+  70% { transform: scale(1.2) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes letter-entrance {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) rotateX(90deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+/* Utility classes used in components */
+.bg-gradient-radial {
+  background-image: radial-gradient(var(--tw-gradient-stops));
+}
+
+.animation-delay-300 { animation-delay: 300ms; }
+.animation-delay-400 { animation-delay: 400ms; }
+.animation-delay-600 { animation-delay: 600ms; }
+
+.animate-glow { animation: glow 2s infinite; }
+.animate-fadeIn { animation: fadeIn 1s ease-in-out forwards; }
+.animate-slideUp {
+  animation: slideUp 0.8s ease-out forwards;
+  animation-delay: 0.3s;
+  opacity: 0;
+}
+.animate-fadeSlideUp {
+  animation: fadeSlideUp 0.8s ease-out forwards;
+  animation-delay: 0.3s;
+  opacity: 0;
+}
+.animate-pulse { animation: pulse 2s ease-in-out infinite; }
+.animate-scaleIn { animation: scaleIn 0.8s ease-out forwards; }
+.animate-scroll-indicator { animation: scroll-indicator 1.5s ease-in-out infinite; }
+.animate-letter-entrance { animation: letter-entrance 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) forwards; opacity: 0; }
+
+/* 3D styling utilities */
+.perspective-1000 { perspective: 1000px; }
+.preserve-3d { transform-style: preserve-3d; }
+.backface-hidden { backface-visibility: hidden; }
+.text-shadow-glow { text-shadow: 0 0 15px rgba(255, 255, 255, 0.5); }
+.filter-glow { filter: drop-shadow(0 0 10px rgba(123, 31, 162, 0.5)); }
+.mix-blend-plus-lighter { mix-blend-mode: plus-lighter; }
+
+/* Animation for tapped state */
+.tapped { animation: tap-pop 0.5s ease-out; }

@@ -1,289 +1,181 @@
-import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { Download, Globe, Users } from 'lucide-react';
+"use client";
+
+import { useEffect, useState, useMemo, useCallback, memo } from 'react';
 import Spline from '@splinetool/react-spline';
 import { FlowingColorText, InteractiveLogo } from './InteractiveText';
-import CookieConsent from './CookieConsent';
-import { CookiePreferences, initCookieManager } from '../utils/cookieManager';
 
-// Optimized wave background with reduced elements for better performance
-const WaveBackground = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [clicked, setClicked] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
-  
-  // Check for mobile devices
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-    
-    // Initial check
-    checkMobile();
-    
-    // Listen for resize
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-  
-  // Throttle mouse move for better performance
-  useEffect(() => {
-    // Skip mouse event listeners on mobile
-    if (isMobile) return;
-    
-    let lastUpdate = 0;
-    const throttleDelay = 50; // Increased throttle delay for better performance
-    
-    const handleMouseMove = (e: MouseEvent) => {
-      const now = Date.now();
-      if (now - lastUpdate > throttleDelay) {
-        setMousePosition({ x: e.clientX, y: e.clientY });
-        lastUpdate = now;
-      }
-    };
-    
-    const handleClick = () => {
-      setClicked(true);
-      setTimeout(() => setClicked(false), 800);
-    };
-    
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('click', handleClick);
-    
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('click', handleClick);
-    };
-  }, [isMobile]);
+// Memoized SVG components to prevent unnecessary re-renders
+const DownloadIcon = memo(() => (
+  <svg 
+    className="h-4 w-4 sm:h-5 sm:w-5 mr-2" 
+    xmlns="http://www.w3.org/2000/svg" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+  >
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+    <polyline points="7 10 12 15 17 10"></polyline>
+    <line x1="12" y1="15" x2="12" y2="3"></line>
+  </svg>
+));
 
-  // Further reduced number of elements for better performance
-  const waveRows = isMobile ? 3 : 5; // Even fewer rows on mobile
-  const wavesPerRow = isMobile ? 10 : 20; // Even fewer waves on mobile
-  
-  // Memoize wave rows to prevent unnecessary re-renders
-  const waveRowElements = useMemo(() => {
-    return Array.from({ length: waveRows }).map((_, rowIndex) => {
-      const yPosition = (100 / (waveRows + 1)) * (rowIndex + 1);
-      
-      return (
-        <div 
-          key={`wave-row-${rowIndex}`} 
-          className="absolute left-0 right-0 flex justify-between"
-          style={{ top: `${yPosition}%` }}
-        >
-          {Array.from({ length: wavesPerRow }).map((_, waveIndex) => {
-            // Base height calculation
-            const baseHeight = 1 + (rowIndex % 3);
-            
-            return (
-              <div
-                key={`wave-${rowIndex}-${waveIndex}`}
-                className="bg-gradient-to-b from-purple-500/20 to-pink-500/20"
-                style={{
-                  width: '2px',
-                  height: `${baseHeight}px`,
-                  marginTop: '-0.5px',
-                  borderRadius: '1px',
-                  opacity: 0.2 + (rowIndex % 3) * 0.1
-                }}
-              />
-            );
-          })}
-        </div>
-      );
-    });
-  }, [waveRows, wavesPerRow]);
-  
-  // Only render interactive elements near the mouse if not on mobile
-  const interactiveElements = useMemo(() => {
-    // Skip interactive elements on mobile
-    if (isMobile || !containerRef.current) return null;
-    
-    const rect = containerRef.current.getBoundingClientRect();
-    const mouseX = mousePosition.x - rect.left;
-    const mouseY = mousePosition.y - rect.top;
-    
-    // Only render if mouse is inside container
-    if (mouseX < 0 || mouseX > rect.width || mouseY < 0 || mouseY > rect.height) {
-      return null;
-    }
-    
-    // Calculate row and wave index near mouse
-    const rowIndex = Math.floor((mouseY / rect.height) * waveRows);
-    const waveIndex = Math.floor((mouseX / rect.width) * wavesPerRow);
-    
-    // Only render waves in a small area around the mouse
-    const radius = 2; // How many waves to render around mouse
-    const interactiveWaves = [];
-    
-    for (let r = Math.max(0, rowIndex - radius); r <= Math.min(waveRows - 1, rowIndex + radius); r++) {
-      const yPosition = (100 / (waveRows + 1)) * (r + 1);
-      
-      for (let w = Math.max(0, waveIndex - radius); w <= Math.min(wavesPerRow - 1, waveIndex + radius); w++) {
-        // Calculate distance from mouse
-        const waveX = rect.width * (w + 0.5) / wavesPerRow;
-        const waveY = rect.height * yPosition / 100;
-        
-        const dx = mouseX - waveX;
-        const dy = mouseY - waveY;
-        const distance = Math.abs(dx) + Math.abs(dy);
-        
-        if (distance < 150) {
-          const factor = 1 - (distance / 150);
-          const baseHeight = 1 + (r % 3);
-          const height = baseHeight + (factor * 15);
-          
-          interactiveWaves.push(
-            <motion.div
-              key={`interactive-wave-${r}-${w}`}
-              className="absolute bg-gradient-to-b from-purple-500/20 to-pink-500/20"
-              style={{
-                width: '2px',
-                left: `${(w / wavesPerRow) * 100}%`,
-                top: `${yPosition}%`,
-                height: `${height}px`,
-                marginTop: '-0.5px',
-                borderRadius: '1px',
-              }}
-              animate={{
-                height,
-                opacity: 0.8,
-                backgroundColor: 'rgba(236, 72, 153, 0.4)',
-              }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-            />
-          );
-        }
-      }
-    }
-    
-    return interactiveWaves;
-  }, [mousePosition, waveRows, wavesPerRow, isMobile]);
-  
-  return (
-    <div 
-      className="fixed inset-0 overflow-hidden bg-black" 
-      style={{ zIndex: 1 }} 
-      ref={containerRef}
-    >
-      {/* Static wave rows */}
-      {waveRowElements}
-      
-      {/* Interactive elements - only rendered near mouse and only on desktop */}
-      {interactiveElements}
-      
-      {/* Click ripple effect - only render when needed and not on mobile */}
-      {clicked && !isMobile && (
-        <motion.div
-          className="absolute rounded-full border-2 border-pink-500/30 pointer-events-none"
-          style={{
-            left: mousePosition.x,
-            top: mousePosition.y,
-            translateX: '-50%',
-            translateY: '-50%',
-            willChange: 'width, height, opacity'
-          }}
-          initial={{ width: 0, height: 0, opacity: 1 }}
-          animate={{ width: 300, height: 300, opacity: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        />
-      )}
-      
-      {/* Optimized cursor glow - only render when mouse moves and not on mobile */}
-      {!isMobile && (
-        <motion.div
-          className="absolute w-[100px] h-[100px] rounded-full bg-gradient-radial from-pink-500/10 to-transparent pointer-events-none"
-          style={{
-            mixBlendMode: 'plus-lighter',
-            left: mousePosition.x - 50,
-            top: mousePosition.y - 50,
-          }}
-        />
-      )}
-    </div>
-  );
-};
+const UserIcon = memo(() => (
+  <svg 
+    className="h-6 w-6 sm:h-8 sm:w-8 text-blue-400 mb-1 sm:mb-2" 
+    xmlns="http://www.w3.org/2000/svg" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+  >
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+    <circle cx="9" cy="7" r="4"></circle>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+  </svg>
+));
+
+const GlobeIcon = memo(() => (
+  <svg 
+    className="h-6 w-6 sm:h-8 sm:w-8 text-green-400 mb-1 sm:mb-2" 
+    xmlns="http://www.w3.org/2000/svg" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+  >
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="2" y1="12" x2="22" y2="12"></line>
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+  </svg>
+));
+
+// Loading spinner component
+const LoadingSpinner = memo(({ isMobile = false }: { isMobile?: boolean }) => (
+  <div className="absolute inset-0 flex items-center justify-center">
+    <div
+      className={`${isMobile ? 'w-8 h-8 border-3' : 'w-12 h-12 border-4'} border-purple-500 border-t-transparent rounded-full animate-spin`}
+    />
+  </div>
+));
+
+// Memoized button component to prevent unnecessary re-renders
+const DownloadButton = memo(({ platform, isSecondary = false }: { platform: string, isSecondary?: boolean }) => (
+  <button
+    className={`group w-full sm:w-auto bg-gradient-to-r ${
+      isSecondary ? 'from-purple-600/40 to-pink-600/40' : 'from-purple-600 to-pink-600'
+    } text-white px-5 sm:px-8 py-2.5 sm:py-3 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/${
+      isSecondary ? '10' : '20'
+    } border border-purple-500/20 text-sm sm:text-base transform hover:scale-105 active:scale-95`}
+    aria-label={`Download for ${platform}`}
+  >
+    <DownloadIcon />
+    Download for {platform}
+    <span className="ml-2 bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">Coming Soon</span>
+  </button>
+));
+
+// Memoized stat component
+const StatDisplay = memo(({ 
+  icon, 
+  value, 
+  label 
+}: { 
+  icon: React.ReactNode, 
+  value: number, 
+  label: string 
+}) => (
+  <div 
+    className="text-center flex flex-col items-center group transform transition-transform hover:scale-110 duration-300"
+  >
+    {icon}
+    <div className="text-2xl sm:text-3xl font-bold text-white">{value}</div>
+    <div className="text-xs sm:text-sm text-gray-400">{label}</div>
+  </div>
+));
 
 export default function Hero() {
   const [isMobile, setIsMobile] = useState(false);
   const [isSmallMobile, setIsSmallMobile] = useState(false);
   const [splineLoading, setSplineLoading] = useState(true);
   
-  // Initialize cookie manager on component mount
-  useEffect(() => {
-    initCookieManager();
+  // Improved resize handler with useCallback for better performance
+  const checkSize = useCallback(() => {
+    setIsMobile(window.innerWidth <= 700);
+    setIsSmallMobile(window.innerWidth <= 380);
   }, []);
   
-  // Handle analytics setup based on cookie consent
-  const handleCookieAccept = (preferences: CookiePreferences) => {
-    // The cookieManager utility handles all the consent management
-    // No need for additional implementation here as it's handled by the utility
-    console.log('Cookie preferences updated:', preferences);
-  };
-
   useEffect(() => {
-    // Safe client-side initialization
-    const checkSize = () => {
-      setIsMobile(window.innerWidth <= 700);
-      setIsSmallMobile(window.innerWidth <= 380);
-    };
-    
-    checkSize();
-    
-    // Throttle resize events
-    let resizeTimer: NodeJS.Timeout;
-    const throttledResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(checkSize, 100);
-    };
+    // Execute once on mount with cleanup
+    if (typeof window !== 'undefined') {
+      checkSize();
+      
+      // Create throttled resize function first
+      const throttledResize = () => {
+        checkSize();
+      };
+      
+      // Use more efficient resize observer when available
+      if ('ResizeObserver' in window) {
+        const resizeObserver = new ResizeObserver(throttledResize);
+        resizeObserver.observe(document.body);
+        return () => resizeObserver.disconnect();
+      } else {
+        // Fallback to traditional resize with throttle
+        let resizeTimer: NodeJS.Timeout | undefined;
+        const throttledResizeFallback = () => {
+          if (!resizeTimer) {
+            resizeTimer = setTimeout(() => {
+              resizeTimer = undefined;
+              checkSize();
+            }, 100);
+          }
+        };
 
-    window.addEventListener('resize', throttledResize);
+        (window as Window).addEventListener('resize', throttledResizeFallback);
+        return () => (window as Window).removeEventListener('resize', throttledResizeFallback);
+      }
+    }
+  }, [checkSize]);
 
-    return () => {
-      window.removeEventListener('resize', throttledResize);
-      clearTimeout(resizeTimer);
-    };
-  }, []);
+  // Memoized SplineComponent to reduce rerenders
+  const SplineComponent = useCallback(({ isMobileView = false }) => (
+    <Spline
+      scene="/welcome.splinecode"
+      onLoad={() => setSplineLoading(false)}
+      style={{ 
+        width: '100%', 
+        height: '100%',
+        // Mobile-specific adjustments
+        ...(isMobileView && {
+          transform: 'scale(0.75) translateY(-15%)',
+          transformOrigin: 'center center'
+        })
+      }}
+    />
+  ), []);
 
   // Memoize static content for mobile (smaller devices)
   const mobileContent = useMemo(() => (
     <div className="w-full">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1 }}
-        className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center"
+      <div
+        className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center animate-fadeIn"
       >
         {/* Loading indicator */}
-        {splineLoading && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-              className="w-8 h-8 border-3 border-purple-500 border-t-transparent rounded-full"
-            />
-          </div>
-        )}
+        {splineLoading && <LoadingSpinner isMobile={true} />}
         
-        <Spline
-          scene="/welcome.splinecode"
-          onLoad={() => setSplineLoading(false)}
-          style={{ 
-            width: '100%', 
-            height: '100%',
-            // Mobile-specific adjustments
-            transform: 'scale(0.75) translateY(-15%)',
-            transformOrigin: 'center center'
-          }}
-        />
-      </motion.div>
+        <SplineComponent isMobileView={true} />
+      </div>
       
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.2, delay: 0.5 }}
-        className="w-full max-w-[800px] relative z-30 flex justify-center items-center mb-28"
+      <div
+        className="w-full max-w-[800px] relative z-30 flex justify-center items-center mb-16 animate-fadeSlideUp"
       >
         {isSmallMobile ? (
           <div className="text-center">
@@ -294,63 +186,60 @@ export default function Hero() {
         ) : (
           <InteractiveLogo />
         )}
-      </motion.div>
+      </div>
     </div>
-  ), [isSmallMobile, splineLoading]);
+  ), [isSmallMobile, splineLoading, SplineComponent]);
+
+  // Memoize buttons section to prevent unnecessary rerenders
+  const downloadButtons = useMemo(() => (
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 opacity-0 animate-fadeIn animation-delay-400">
+      <DownloadButton platform="iOS" />
+      <DownloadButton platform="Android" isSecondary={true} />
+    </div>
+  ), []);
+
+  // Memoize stats section to prevent unnecessary rerenders
+  const statsSection = useMemo(() => (
+    <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-8 opacity-0 animate-fadeIn animation-delay-600">
+      <StatDisplay icon={<UserIcon />} value={0} label="Active Users" />
+      <StatDisplay icon={<GlobeIcon />} value={0} label="Countries" />
+    </div>
+  ), []);
 
   return (
-    <section className="relative min-h-[150vh] flex flex-col justify-between pt-16 overflow-hidden bg-black">
-      <WaveBackground />
+    <section className="relative min-h-screen flex flex-col justify-between pt-8 overflow-hidden bg-black">
       <div className="relative flex-1 flex flex-col items-center justify-start py-10" style={{ zIndex: 2 }}>
         {/* Show Spline model and Interactive Logo */}
         {!isMobile ? (
-          <div className="flex flex-col items-center justify-center min-h-[100vh]">
-            {/* Adjusted layout to fit in single screen without scrolling */}
-            <div className="flex flex-col items-center justify-between h-full">
-              {/* Spline Model - reduced height */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1 }}
-                className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center"
+          <div className="flex flex-col items-center justify-center min-h-[60vh]">
+            {/* Adjusted layout to move content upwards */}
+            <div className="flex flex-col items-center justify-between">
+              {/* Spline Model - moved upwards */}
+              <div
+                className="w-full max-w-[800px] h-[300px] relative z-20 flex justify-center items-center animate-fadeIn mt-[-50px]"
               >
                 {/* Loading indicator */}
-                {splineLoading && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                      className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full"
-                    />
-                  </div>
-                )}
+                {splineLoading && <LoadingSpinner />}
                 
-                <Spline
-                  scene="/welcome.splinecode"
-                  onLoad={() => setSplineLoading(false)}
-                  style={{ width: '100%', height: '100%' }}
-                />
-              </motion.div>
+                <SplineComponent />
+              </div>
               
               {/* Interactive DuckBuck Text - moved up with less margin */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.2, delay: 0.5 }}
-                className="w-full max-w-[800px] relative z-30 flex justify-center items-center mb-16"
+              <div
+                className="w-full max-w-[800px] relative z-30 flex justify-center items-center mb-8 animate-fadeSlideUp"
               >
                 <InteractiveLogo />
-              </motion.div>
+              </div>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center min-h-[100vh]">
+          <div className="flex flex-col items-center justify-center min-h-[60vh]">
             {mobileContent}
           </div>
         )}
 
-        {/* Content appears after scrolling - made more responsive */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center mt-[20vh] pt-20">
+        {/* Content - moved up */}
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 text-center pt-4">
           <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-4 sm:mb-6 opacity-0 animate-fadeIn">
             <FlowingColorText text="Connect Instantly," />
             <br />
@@ -367,52 +256,10 @@ export default function Hero() {
 
       <div className="relative z-30 py-6 sm:py-8" style={{ zIndex: 2 }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 opacity-0 animate-fadeIn animation-delay-400">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-pink-600 text-white px-5 sm:px-8 py-2.5 sm:py-3 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/20 border border-purple-500/20 text-sm sm:text-base"
-            >
-              <Download className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
-              Download for iOS
-              <span className="ml-2 bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">Coming Soon</span>
-            </motion.button>
-            
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="w-full sm:w-auto bg-gradient-to-r from-purple-600/40 to-pink-600/40 text-white px-5 sm:px-8 py-2.5 sm:py-3 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/10 border border-purple-500/20 text-sm sm:text-base"
-            >
-              <Download className="h-4 w-4 sm:h-5 sm:w-5 mr-2" />
-              Download for Android
-              <span className="ml-2 bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">Coming Soon</span>
-            </motion.button>
-          </div>
-          
-          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-8 opacity-0 animate-fadeIn animation-delay-600">
-            <motion.div 
-              whileHover={{ scale: 1.1 }}
-              className="text-center flex flex-col items-center"
-            >
-              <Users className="h-6 w-6 sm:h-8 sm:w-8 text-blue-400 mb-1 sm:mb-2" />
-              <div className="text-2xl sm:text-3xl font-bold text-white">0</div>
-              <div className="text-xs sm:text-sm text-gray-400">Active Users</div>
-            </motion.div>
-            
-            <motion.div 
-              whileHover={{ scale: 1.1 }}
-              className="text-center flex flex-col items-center"
-            >
-              <Globe className="h-6 w-6 sm:h-8 sm:w-8 text-green-400 mb-1 sm:mb-2" />
-              <div className="text-2xl sm:text-3xl font-bold text-white">0</div>
-              <div className="text-xs sm:text-sm text-gray-400">Countries</div>
-            </motion.div>
-          </div>
+          {downloadButtons}
+          {statsSection}
         </div>
       </div>
-      
-      {/* Add Cookie Consent Banner */}
-      <CookieConsent onAccept={handleCookieAccept} />
     </section>
   );
-}
+} 
