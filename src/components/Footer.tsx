@@ -271,6 +271,8 @@ const TeamButton = memo(() => {
 
 TeamButton.displayName = 'TeamButton';
 
+// Remove the TeamButton component (lines 137-196)
+
 // Main Footer Component
 function Footer() {
   const [emailHovered, setEmailHovered] = useState(false);
@@ -408,7 +410,7 @@ function Footer() {
             transition={{ delay: 0.6 }}
             className="mt-12 pt-8 border-t border-white/10 text-center text-gray-400"
           >
-            <TeamButton />
+            {/* Remove TeamButton component here */}
             
             <p className="flex items-center justify-center gap-1">
               Made with <Heart className="h-4 w-4 text-red-500" /> in India
@@ -424,4 +426,4 @@ function Footer() {
 }
 
 // Apply memo to the entire component
-export default memo(Footer); 
+export default memo(Footer);
