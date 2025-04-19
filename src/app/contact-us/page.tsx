@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { ErrorBoundary } from 'react-error-boundary';
 
 // Production-ready API endpoint
-const API_ENDPOINT = 'https://duckbuck-backend.onrender.com/api/messages';
+const API_ENDPOINT = 'https://duckbuck-backend-sgox.onrender.com/api/messages';
 
 // Define form state types
 interface FormState {

@@ -11,8 +11,10 @@
     "deploy": "npm run export && firebase deploy"
   },
   "dependencies": {
+    "@rive-app/canvas": "^2.27.0",
     "@splinetool/react-spline": "^4.0.0",
     "@types/canvas-confetti": "^1.9.0",
+    "animejs": "^4.0.1",
     "canvas-confetti": "^1.9.3",
     "framer-motion": "^12.6.3",
     "gsap": "^3.12.7",

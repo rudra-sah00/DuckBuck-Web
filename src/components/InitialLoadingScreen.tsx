@@ -69,7 +69,7 @@ const InitialLoadingScreen = memo(({ onLoadComplete }: LoadingScreenProps) => {
       filter: "blur(0px)",
       transition: {
         when: "beforeChildren",
-        staggerChildren: 0.2 // Reduced from 0.3
+        staggerChildren: 0.2  
       }
     },
     exit: {
