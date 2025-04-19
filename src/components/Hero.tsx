@@ -22,8 +22,8 @@ export default function Hero() {
         setDimensions({ width, height });
         setIsMobile(newIsMobile);
         
-        // Trigger state machine input if the instance exists
-        if (riveInstanceRef.current) {
+        // Trigger state machine input if the instance exists and not on mobile
+        if (riveInstanceRef.current && !newIsMobile) {
           try {
             const inputs = riveInstanceRef.current.stateMachineInputs('Main');
             if (inputs && inputs.length > 0) {
@@ -74,6 +74,12 @@ export default function Hero() {
                   screenInput.value = isMobile ? 1 : 0;
                 }
               }
+              
+              // Ensure animation is playable but doesn't capture all touch events
+              if (isMobile) {
+                // Allow animation to play but don't let it capture all touch events
+                riveInstance.play();
+              }
             } catch (error) {
               console.error('Error setting initial Rive state:', error);
             }
@@ -94,13 +100,20 @@ export default function Hero() {
   }, [dimensions.width, dimensions.height]);
   
   return (
-    <section className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-black">
-      {/* Positioned header - changed from pointer-events-none to allow clicks */}
+    <section className="relative min-h-screen bg-black">
+      {/* Positioned header */}
       <div className="absolute top-0 left-0 w-full z-10">
         <Header />
       </div>
       
-      <div ref={containerRef} className="w-screen h-screen overflow-hidden">
+      <div 
+        ref={containerRef} 
+        className="w-full h-screen"
+        style={{ 
+          position: 'relative',
+          pointerEvents: isMobile ? 'none' : 'auto', // Disable pointer events on mobile to allow scrolling
+        }}
+      >
         <canvas 
           ref={canvasRef} 
           width={dimensions.width}
