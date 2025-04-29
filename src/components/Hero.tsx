@@ -1,104 +1,34 @@
 "use client";
 
-import { useEffect, useState, useRef } from 'react';
-import * as rive from '@rive-app/canvas';
+import { useState, useEffect } from 'react';
 import Header from './Header';
+import { TextHoverEffect } from './ui/text-hover-effect';
 
 export default function Hero() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const riveInstanceRef = useRef<any>(null);
+  const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  
-  // Set initial dimensions and handle resize
+
+  // Check if we're on mobile and handle resize
   useEffect(() => {
     const updateDimensions = () => {
-      if (containerRef.current) {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        const newIsMobile = width < 768; // Standard mobile breakpoint
-        
-        setDimensions({ width, height });
-        setIsMobile(newIsMobile);
-        
-        // Trigger state machine input if the instance exists and not on mobile
-        if (riveInstanceRef.current && !newIsMobile) {
-          try {
-            const inputs = riveInstanceRef.current.stateMachineInputs('Main');
-            if (inputs && inputs.length > 0) {
-              // Find the correct input for switching between desktop and mobile
-              const screenInput = inputs.find((input: any) => input.name === 'Screen');
-              if (screenInput) {
-                screenInput.value = newIsMobile ? 1 : 0;
-              }
-            }
-          } catch (error) {
-            console.error('Error updating Rive state:', error);
-          }
-        }
-      }
+      const width = window.innerWidth;
+      setIsMobile(width < 768); // Standard mobile breakpoint
     };
 
+    // Set mounted state to true
+    setIsMounted(true);
+    // Initialize dimensions
     updateDimensions();
+    
+    // Add event listener for window resize
     window.addEventListener('resize', updateDimensions);
-
+    
+    // Clean up
     return () => {
       window.removeEventListener('resize', updateDimensions);
     };
   }, []);
 
-  useEffect(() => {
-    let riveInstance: any;
-    
-    if (canvasRef.current && dimensions.width > 0 && dimensions.height > 0) {
-      riveInstance = new rive.Rive({
-        src: "./duckbuck.riv",
-        canvas: canvasRef.current,
-        autoplay: true,
-        stateMachines: "Main",
-        layout: new rive.Layout({
-          fit: rive.Fit.Cover,
-          alignment: rive.Alignment.Center
-        }),
-        onLoad: () => {
-          if (riveInstance) {
-            riveInstance.resizeDrawingSurfaceToCanvas();
-            
-            // Set initial state based on screen size
-            try {
-              const inputs = riveInstance.stateMachineInputs('Main');
-              if (inputs && inputs.length > 0) {
-                const screenInput = inputs.find((input: any) => input.name === 'Screen');
-                if (screenInput) {
-                  screenInput.value = isMobile ? 1 : 0;
-                }
-              }
-              
-              // Ensure animation is playable but doesn't capture all touch events
-              if (isMobile) {
-                // Allow animation to play but don't let it capture all touch events
-                riveInstance.play();
-              }
-            } catch (error) {
-              console.error('Error setting initial Rive state:', error);
-            }
-          }
-        },
-      });
-      
-      riveInstanceRef.current = riveInstance;
-    }
-    
-    // Clean up when component unmounts
-    return () => {
-      if (riveInstance) {
-        riveInstance.cleanup();
-        riveInstanceRef.current = null;
-      }
-    };
-  }, [dimensions.width, dimensions.height]);
-  
   return (
     <section className="relative min-h-screen bg-black">
       {/* Positioned header */}
@@ -106,20 +36,32 @@ export default function Hero() {
         <Header />
       </div>
       
-      <div 
-        ref={containerRef} 
-        className="w-full h-screen"
-        style={{ 
-          position: 'relative',
-          pointerEvents: isMobile ? 'none' : 'auto', // Disable pointer events on mobile to allow scrolling
-        }}
-      >
-        <canvas 
-          ref={canvasRef} 
-          width={dimensions.width}
-          height={dimensions.height}
-          className="w-full h-full"
-        />
+      <div className="flex flex-col items-center justify-center h-screen w-full">
+        <div className="max-w-6xl w-full px-4 md:px-0 text-center">
+          {/* DUCKBUCK text effect */}
+          {isMounted && (
+            <div className="h-32 sm:h-40 md:h-48 mb-4">
+              <TextHoverEffect 
+                text="DUCKBUCK"
+                duration={0.2} 
+              />
+            </div>
+          )}
+          
+          {/* STUDIOS text effect */}
+          {isMounted && (
+            <div className="h-32 sm:h-40 md:h-48">
+              <TextHoverEffect 
+                text="STUDIOS"
+                duration={0.2} 
+              />
+            </div>
+          )}
+          
+          <p className="text-white mt-8 text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
+            Creating immersive experiences that blend technology and storytelling
+          </p>
+        </div>
       </div>
     </section>
   );
