@@ -2,9 +2,10 @@ import Hero from '@/components/Hero';
 import HowItWorks from '@/components/HowItWorks';
 import Features from '@/components/Features';
 import Reviews from '@/components/Reviews';
-import Footer from '@/components/Footer';
+import Footer from '@/components/Footer'; 
 
-export default function Home() {
+export default function Home() { 
+  
   return (
     <div className="flex flex-col min-h-screen bg-black">
       <Hero />
@@ -15,3 +16,6 @@ export default function Home() {
     </div>
   );
 }
+
+// Static export for homepage - remove force-dynamic to allow static generation
+export const dynamic = 'auto';

@@ -12,6 +12,9 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+
+  // Add trailing slash for better compatibility with static hosting
+  trailingSlash: true,
 };
 
-export default nextConfig; 
+export default nextConfig;

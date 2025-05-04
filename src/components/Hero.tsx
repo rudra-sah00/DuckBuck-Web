@@ -30,37 +30,46 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative min-h-screen bg-black">
+    <section className="relative min-h-screen bg-black overflow-hidden">
       {/* Positioned header */}
       <div className="absolute top-0 left-0 w-full z-10">
         <Header />
       </div>
       
-      <div className="flex flex-col items-center justify-center h-screen w-full">
-        <div className="max-w-6xl w-full px-4 md:px-0 text-center">
-          {/* DUCKBUCK text effect */}
+      <div className="flex flex-col items-center justify-center h-screen w-full px-4 sm:px-6">
+        {/* Increased max width and padding to ensure text fits properly */}
+        <div className="w-full max-w-4xl sm:max-w-5xl md:max-w-6xl lg:max-w-7xl text-center px-2 md:px-4">
+          {/* DUCKBUCK text effect with vibrant color gradient */}
           {isMounted && (
-            <div className="h-32 sm:h-40 md:h-48 mb-4">
+            <div className="h-28 xs:h-32 sm:h-40 md:h-48 lg:h-56 mb-4 md:mb-8">
               <TextHoverEffect 
                 text="DUCKBUCK"
-                duration={0.2} 
+                gradientColors={{
+                  start: "#FF9500",   // Vibrant orange
+                  middle1: "#FF2D55", // Pink
+                  middle2: "#AF52DE", // Purple
+                  middle3: "#5AC8FA", // Light blue
+                  end: "#FFCC00"      // Golden yellow
+                }}
               />
             </div>
           )}
           
-          {/* STUDIOS text effect */}
+          {/* STUDIOS text effect with cool blues and purples */}
           {isMounted && (
-            <div className="h-32 sm:h-40 md:h-48">
+            <div className="h-28 xs:h-32 sm:h-40 md:h-48 lg:h-56">
               <TextHoverEffect 
                 text="STUDIOS"
-                duration={0.2} 
+                gradientColors={{
+                  start: "#00E5FF",   // Cyan
+                  middle1: "#2979FF", // Blue
+                  middle2: "#651FFF", // Deep purple
+                  middle3: "#D500F9", // Magenta
+                  end: "#00B0FF"      // Light blue
+                }}
               />
             </div>
           )}
-          
-          <p className="text-white mt-8 text-lg md:text-xl opacity-90 max-w-2xl mx-auto">
-            Creating immersive experiences that blend technology and storytelling
-          </p>
         </div>
       </div>
     </section>

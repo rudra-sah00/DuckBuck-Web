@@ -180,11 +180,11 @@ const ContactInfo = memo(() => (
       <div>
         <h3 className="font-semibold text-white">Email</h3>
         <a 
-          href="mailto:contact@duckbuck.app" 
+          href="mailto:admin@duckbuck.app" 
           className="text-gray-400 hover:text-white transition-colors"
           data-testid="contact-email"
         >
-          contact@duckbuck.app
+          admin@duckbuck.app
         </a>
       </div>
     </div>
@@ -448,7 +448,7 @@ export default function ContactUs() {
   };
 
   return (
-    <div ref={containerRef} className="py-16 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
+    <div ref={containerRef} className="pt-24 pb-16 px-4 sm:px-6 md:px-8 max-w-7xl mx-auto">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -580,4 +580,4 @@ export default function ContactUs() {
       </AnimatePresence>
     </div>
   );
-} 
+}

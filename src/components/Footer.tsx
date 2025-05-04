@@ -182,7 +182,7 @@ const EmailSection = memo(({
     onHoverEnd={onHoverEnd}
   >
     <Mail className="h-4 w-4 group-hover:text-purple-400 transition-colors" />
-    <span className="group-hover:text-purple-400 transition-colors">hello@duckbuck.app</span>
+    <span className="group-hover:text-purple-400 transition-colors">admin@duckbuck.app</span>
     {showEmailCopied && (
       <motion.span
         initial={{ opacity: 0, x: -10 }}
@@ -282,7 +282,7 @@ function Footer() {
 
   // Memoize event handlers
   const handleEmailClick = useCallback(async () => {
-    await navigator.clipboard.writeText('hello@duckbuck.app');
+    await navigator.clipboard.writeText('admin@duckbuck.app');
     setShowEmailCopied(true);
     setTimeout(() => setShowEmailCopied(false), 2000);
   }, []);

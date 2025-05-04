@@ -21,11 +21,13 @@ interface ClientInitialLoaderProps {
 }
 
 function ClientInitialLoader({ children }: ClientInitialLoaderProps) {
-  const [isLoading, setIsLoading] = useState(true);
+  // Add hasMounted state to create a proper client/server boundary
+  const [hasMounted, setHasMounted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false); // Initialize as false for server render
 
-  // Handle initial loading state with cleanup
+  // Only set loading state after component has mounted on client
   useEffect(() => {
-    // Reset loading state on mount only
+    setHasMounted(true);
     setIsLoading(true);
     
     // Auto-fallback in case loading gets stuck
@@ -42,6 +44,12 @@ function ClientInitialLoader({ children }: ClientInitialLoaderProps) {
   const handleLoadComplete = () => {
     setIsLoading(false);
   };
+
+  // Return just children on server, full implementation on client
+  // This ensures consistent rendering between server and client
+  if (!hasMounted) {
+    return <>{children}</>;
+  }
 
   return (
     <>
@@ -61,4 +69,4 @@ function ClientInitialLoader({ children }: ClientInitialLoaderProps) {
   );
 }
 
-export default memo(ClientInitialLoader); 
+export default memo(ClientInitialLoader);
