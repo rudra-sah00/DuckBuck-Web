@@ -6,9 +6,7 @@ import { Mail, MapPin, Send, Loader, CheckCircle, XCircle, Instagram, Linkedin, 
 import confetti from 'canvas-confetti';
 import { useRouter } from 'next/navigation';
 import { ErrorBoundary } from 'react-error-boundary';
-
-// Production-ready API endpoint
-const API_ENDPOINT = 'https://duckbuck-backend-sgox.onrender.com/api/messages';
+import { sendContactForm, API_ENDPOINTS, API_KEY } from '@/lib/api';
 
 // Define form state types
 interface FormState {
@@ -17,6 +15,7 @@ interface FormState {
   message: string;
 }
 
+// Define form errors type
 interface FormErrors {
   name: string;
   email: string;
@@ -355,17 +354,10 @@ export default function ContactUs() {
     setSubmitStatus(null);
     
     try {
-      const response = await fetch(API_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formState),
-      });
+      const response = await sendContactForm(formState);
       
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to send message');
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to send message');
       }
       
       // Successful submission

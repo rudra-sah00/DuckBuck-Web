@@ -1,27 +1,31 @@
 "use client";
 
-import React, { useState, useMemo, memo, useCallback } from 'react';
-import { motion, LazyMotion, domAnimation, m } from 'framer-motion';
+import React, { useState, useMemo, memo, useCallback, useRef } from 'react';
+import { motion, LazyMotion, domAnimation, m, useInView } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { Radio, Users, MessageSquare, Lock, Bell, Shield, ChevronDown } from 'lucide-react';
+import { useMotionValue, useMotionTemplate } from "motion/react";
+import { CanvasRevealEffect } from "@/components/ui/canvas-reveal-effect";
 
-// Dynamically load FeatureModal to reduce initial bundle size with improved loading state
+// Dynamically load FeatureModal with prefetch to reduce initial load but improve UX
 const FeatureModal = dynamic(() => import('./FeatureModal'), {
-  ssr: false, // Only load client-side to reduce server bundle
+  ssr: false,
   loading: () => <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center">
     <div className="animate-pulse text-white">Loading...</div>
   </div>
 });
 
 // Create memoized icon components to prevent unnecessary re-renders
-const createIconComponent = (Icon: React.ElementType, className: string) => {
-  const IconComponent = memo(() => <Icon className={className} />);
-  IconComponent.displayName = 'IconComponent';
+const createIconComponent = (Icon: React.ComponentType<{ className?: string }>, className: string) => {
+  // Properly type the component before memoizing it
+  const IconComponent = memo(function IconWrapper() {
+    return <Icon className={className} />;
+  });
+  IconComponent.displayName = `${Icon.name}Icon`;
   return <IconComponent />;
 };
 
 // Define features array as a constant outside the component to prevent recreation
-// Use a function to generate features to avoid re-renders of icon components
 const getFeatures = () => [
   {
     icon: createIconComponent(Radio, "h-10 w-10"),
@@ -29,6 +33,7 @@ const getFeatures = () => [
     description: "Connect instantly with your friends through our internet-based walkie-talkie technology",
     color: "text-cyan-400",
     gradient: "from-cyan-500/20 to-blue-500/20",
+    canvasColor: [[0, 200, 255], [59, 130, 246]], // Light blue to blue
     details: {
       benefits: [
         "Zero latency internet voice transmission",
@@ -50,6 +55,7 @@ const getFeatures = () => [
     description: "Connect exclusively with approved contacts for maximum privacy and security",
     color: "text-purple-400",
     gradient: "from-purple-500/20 to-pink-500/20",
+    canvasColor: [[139, 92, 246], [236, 72, 153]], // Purple to pink
     details: {
       benefits: [
         "Connect only with trusted contacts",
@@ -71,6 +77,7 @@ const getFeatures = () => [
     description: "Share voice messages that friends can listen to anytime over an encrypted internet connection",
     color: "text-green-400",
     gradient: "from-green-500/20 to-emerald-500/20",
+    canvasColor: [[34, 197, 94], [16, 185, 129]], // Green to emerald
     details: {
       benefits: [
         "Asynchronous communication over secure internet channels",
@@ -92,6 +99,7 @@ const getFeatures = () => [
     description: "End-to-end encrypted voice communication with advanced privacy controls",
     color: "text-amber-400",
     gradient: "from-amber-500/20 to-orange-500/20",
+    canvasColor: [[245, 158, 11], [249, 115, 22]], // Amber to orange
     details: {
       benefits: [
         "End-to-end encryption over internet connections",
@@ -113,6 +121,7 @@ const getFeatures = () => [
     description: "Customizable alerts and do-not-disturb settings for walkie-talkie communications",
     color: "text-blue-400",
     gradient: "from-blue-500/20 to-indigo-500/20",
+    canvasColor: [[59, 130, 246], [99, 102, 241]], // Blue to indigo
     details: {
       benefits: [
         "Custom notification sounds and vibration patterns",
@@ -134,6 +143,7 @@ const getFeatures = () => [
     description: "Granular settings to control your data, connection preferences, and security",
     color: "text-red-400",
     gradient: "from-red-500/20 to-rose-500/20",
+    canvasColor: [[239, 68, 68], [244, 63, 94]], // Red to rose
     details: {
       benefits: [
         "No location data collection or sharing",
@@ -151,42 +161,103 @@ const getFeatures = () => [
   }
 ];
 
-// Feature Card Component with expandable details - optimized
-const FeatureCard = memo(({ feature, index }: { feature: ReturnType<typeof getFeatures>[0], index: number }) => {
+// Precomputed features to avoid recreation on each render
+const FEATURES = getFeatures();
+
+// Feature Card Component with optimized canvas reveal effect
+const FeatureCard = memo(({ feature, index }: { feature: typeof FEATURES[0], index: number }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  
+  // Use inView to only trigger animations when visible for performance
+  const isInView = useInView(cardRef, { once: true, amount: 0.1 });
 
-  const openModal = useCallback(() => {
-    setIsModalOpen(true);
+  // Open and close modal with useCallback for stability
+  const openModal = useCallback(() => setIsModalOpen(true), []);
+  const closeModal = useCallback(() => setIsModalOpen(false), []);
+
+  // Mouse handling without throttling for immediate response
+  const handleMouseMove = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (cardRef.current) {
+      const { left, top } = cardRef.current.getBoundingClientRect();
+      mouseX.set(event.clientX - left);
+      mouseY.set(event.clientY - top);
+    }
+  }, [mouseX, mouseY]);
+
+  // Immediate hover state changes for faster response
+  const handleMouseEnter = useCallback(() => {
+    setIsHovering(true);
   }, []);
 
-  const closeModal = useCallback(() => {
-    setIsModalOpen(false);
+  const handleMouseLeave = useCallback(() => {
+    setIsHovering(false);
   }, []);
 
-  // Memoize animation values to prevent recalculations
+  // Only compute animation props once per index
   const animationProps = useMemo(() => ({
     initial: { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.1 },
-    transition: { delay: index * 0.1, duration: 0.5 }
-  }), [index]);
+    animate: isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 },
+    transition: { delay: index * 0.08, duration: 0.4 }
+  }), [index, isInView]);
 
+  // Reduced hover motion for better performance
   const hoverProps = useMemo(() => ({
     y: -5, 
-    boxShadow: `0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)`,
-    transition: { duration: 0.2 }
+    transition: { duration: 0.15, ease: 'easeOut' } // Faster transition
   }), []);
+
+  // Pre-render the canvas effect to avoid initialization delay
+  const canvasEffect = useMemo(() => (
+    <CanvasRevealEffect
+      animationSpeed={2.0} // Increased animation speed for faster response
+      containerClassName="bg-transparent absolute inset-0 pointer-events-none rounded-2xl overflow-hidden"
+      colors={feature.canvasColor}
+      dotSize={3}
+      showGradient={false}
+    />
+  ), [feature.canvasColor]);
+
+  // Memoized spotlight style for better performance
+  const spotlightStyle = useMotionTemplate`
+    radial-gradient(
+      220px circle at ${mouseX}px ${mouseY}px,
+      rgba(255, 255, 255, 0.15),
+      transparent 80%
+    )
+  `;
 
   return (
     <>
-      <m.div
+      <motion.div
+        ref={cardRef}
         {...animationProps}
         onClick={openModal}
-        className="bg-black/30 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden cursor-pointer h-full flex flex-col"
+        onMouseMove={handleMouseMove}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        className="bg-black/30 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden cursor-pointer h-full flex flex-col relative"
         whileHover={hoverProps}
       >
+        {/* Canvas reveal effect - Always render but toggle visibility for instant response */}
+        <motion.div 
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: spotlightStyle,
+            opacity: isHovering ? 1 : 0,
+          }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isHovering ? 1 : 0 }}
+          transition={{ duration: 0.1 }} // Very fast transition
+        >
+          {isInView && canvasEffect}
+        </motion.div>
+        
         <div 
-          className={`p-6 bg-gradient-to-br ${feature.gradient} transition-all duration-300 flex-grow`} 
+          className={`p-6 bg-gradient-to-br ${feature.gradient} transition-all duration-200 flex-grow relative z-10`} 
         >
           <div className="flex items-start h-full">
             <div className={`${feature.color} mr-4 flex-shrink-0`}>
@@ -201,8 +272,9 @@ const FeatureCard = memo(({ feature, index }: { feature: ReturnType<typeof getFe
             </div>
           </div>
         </div>
-      </m.div>
+      </motion.div>
 
+      {/* Only render modal when it's open */}
       {isModalOpen && (
         <FeatureModal 
           isOpen={isModalOpen}
@@ -216,7 +288,7 @@ const FeatureCard = memo(({ feature, index }: { feature: ReturnType<typeof getFe
 
 FeatureCard.displayName = 'FeatureCard';
 
-// Memoized heading component for better performance
+// Optimized heading component
 const SectionHeading = memo(() => (
   <m.div 
     className="text-center mb-16"
@@ -236,21 +308,24 @@ const SectionHeading = memo(() => (
 
 SectionHeading.displayName = 'SectionHeading';
 
-// Main Features Component - optimized with LazyMotion
+// Main Features Component with LazyMotion for dynamic imports
 function Features() {
-  // Load features only once with useMemo
-  const features = useMemo(() => getFeatures(), []);
+  // Use section ref to optimize rendering
+  const sectionRef = useRef<HTMLElement>(null);
   
   // Memoized feature cards to prevent unnecessary re-renders
   const featureCards = useMemo(() => (
-    features.map((feature, index) => (
+    FEATURES.map((feature, index) => (
       <FeatureCard key={`feature-${index}`} feature={feature} index={index} />
     ))
-  ), [features]);
+  ), []);
 
   return (
     <LazyMotion features={domAnimation}>
-      <section className="py-24 bg-gradient-to-b from-black to-black/90">
+      <section 
+        ref={sectionRef}
+        className="py-24 bg-gradient-to-b from-black to-black/90"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading />
 
@@ -263,5 +338,5 @@ function Features() {
   );
 }
 
-// Apply memo to the entire component
-export default memo(Features); 
+// Export memoized component to prevent unnecessary re-renders
+export default memo(Features);

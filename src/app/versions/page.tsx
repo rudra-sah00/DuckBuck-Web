@@ -421,7 +421,8 @@ export default function Versions() {
           )}
         </AnimatePresence>
 
-        <main className="container mx-auto px-4 py-8">
+        {/* Added pt-24 to ensure content starts below the fixed header */}
+        <main className="container mx-auto px-4 py-8 pt-24 md:pt-28">
           <ErrorBoundary FallbackComponent={ErrorFallback}>
             {/* Current Status Section */}
             <CurrentStatusSection />
@@ -452,4 +453,4 @@ export default function Versions() {
       </motion.div>
     </LazyMotion>
   );
-} 
+}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Header from './Header';
-import { TextHoverEffect } from './ui/text-hover-effect';
+import { TextHoverEffect } from './ui/text-effect';
 
 export default function Hero() {
   const [isMounted, setIsMounted] = useState(false);
@@ -41,7 +41,7 @@ export default function Hero() {
         <div className="w-full max-w-4xl sm:max-w-5xl md:max-w-6xl lg:max-w-7xl text-center px-2 md:px-4">
           {/* DUCKBUCK text effect with vibrant color gradient */}
           {isMounted && (
-            <div className="h-28 xs:h-32 sm:h-40 md:h-48 lg:h-56 mb-4 md:mb-8">
+            <div className="h-28 xs:h-32 sm:h-40 md:h-48 lg:h-56 mb-4 md:mb-8 select-none" style={{ userSelect: 'none', WebkitUserSelect: 'none', MozUserSelect: 'none', msUserSelect: 'none' }}>
               <TextHoverEffect 
                 text="DUCKBUCK"
                 gradientColors={{
@@ -57,7 +57,7 @@ export default function Hero() {
           
           {/* STUDIOS text effect with cool blues and purples */}
           {isMounted && (
-            <div className="h-28 xs:h-32 sm:h-40 md:h-48 lg:h-56">
+            <div className="h-28 xs:h-32 sm:h-40 md:h-48 lg:h-56 select-none" style={{ userSelect: 'none', WebkitUserSelect: 'none', MozUserSelect: 'none', msUserSelect: 'none' }}>
               <TextHoverEffect 
                 text="STUDIOS"
                 gradientColors={{

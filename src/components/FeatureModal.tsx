@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useMemo, memo, useCallback } from 'react';
+import React, { useEffect, useRef, useMemo, memo, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, ExternalLink, Wifi, Users, Lock, UserCheck } from 'lucide-react';
 
@@ -45,50 +45,193 @@ const ComingSoonItem = memo(({ item }: { item: string }) => (
 
 ComingSoonItem.displayName = 'ComingSoonItem';
 
-// Optimized modal animations
+// Optimized modal animations - reduced complexity
 const modalVariants = {
-  hidden: { scale: 0.95, opacity: 0, y: 20 },
+  hidden: { opacity: 0 },
   visible: { 
-    scale: 1, 
-    opacity: 1, 
-    y: 0, 
+    opacity: 1,
     transition: { 
-      type: "spring", 
-      damping: 30, 
-      stiffness: 400, 
-      duration: 0.3 
+      duration: 0.2 
     } 
   },
   exit: { 
-    scale: 0.95, 
-    opacity: 0, 
-    y: 20, 
+    opacity: 0,
     transition: { 
-      duration: 0.2 
+      duration: 0.15
     } 
   }
 };
 
-// Modal content animations with staggered children
+// Simplified content animations with fewer properties
 const contentVariants = {
   hidden: { opacity: 0 },
   visible: { 
     opacity: 1,
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.05,
       when: "beforeChildren"
     }
   }
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 15 },
+  hidden: { opacity: 0 },
   visible: { 
-    opacity: 1, 
-    y: 0,
-    transition: { duration: 0.25 }
+    opacity: 1,
+    transition: { duration: 0.15 }
   }
 };
+
+// Memoized connectivity section component
+const ConnectivitySection = memo(() => (
+  <motion.div variants={itemVariants} className="flex flex-wrap items-center text-sm text-gray-400 mb-6 gap-4">
+    <div className="flex items-center">
+      <Wifi className="w-4 h-4 mr-1 text-blue-400" />
+      <span>Internet-based</span>
+    </div>
+    <div className="flex items-center">
+      <Users className="w-4 h-4 mr-1 text-purple-400" />
+      <span>Friends only</span>
+    </div>
+    <div className="flex items-center">
+      <Lock className="w-4 h-4 mr-1 text-green-400" />
+      <span>End-to-end encrypted</span>
+    </div>
+  </motion.div>
+));
+
+ConnectivitySection.displayName = 'ConnectivitySection';
+
+// Memoized modal content component to reduce re-renders
+const ModalContent = memo(({ feature, onClose }: { 
+  feature: FeatureModalProps['feature'], 
+  onClose: () => void 
+}) => {
+  // Memoized benefits section
+  const benefitsSection = useMemo(() => (
+    feature.details?.benefits ? (
+      <motion.div variants={itemVariants} className="mb-6">
+        <h4 className="text-white text-sm font-semibold mb-3">Key Benefits</h4>
+        <div>
+          {feature.details.benefits.map((benefit, idx) => (
+            <BenefitItem key={`benefit-${idx}`} item={benefit} />
+          ))}
+        </div>
+      </motion.div>
+    ) : null
+  ), [feature.details?.benefits]);
+
+  // Memoized coming soon section
+  const comingSoonSection = useMemo(() => (
+    feature.details?.comingSoon ? (
+      <motion.div variants={itemVariants}>
+        <h4 className="text-white text-sm font-semibold mb-3">Coming Soon</h4>
+        <div>
+          {feature.details.comingSoon.map((item, idx) => (
+            <ComingSoonItem key={`soon-${idx}`} item={item} />
+          ))}
+        </div>
+      </motion.div>
+    ) : null
+  ), [feature.details?.comingSoon]);
+
+  return (
+    <motion.div
+      variants={contentVariants}
+      initial="hidden"
+      animate="visible"
+      className="relative z-10"
+    >
+      {/* Header */}
+      <motion.div 
+        variants={itemVariants}
+        className="flex items-center space-x-4 mb-5"
+      >
+        <div className={`p-3 rounded-xl bg-gradient-to-br ${feature.gradient} relative feature-icon flex-shrink-0`}>
+          {feature.icon}
+        </div>
+        <div>
+          <h3 className={`text-xl font-bold ${feature.color}`}>{feature.title}</h3>
+          <div className="flex items-center text-xs text-gray-400">
+            <Wifi className="w-3 h-3 mr-1" aria-hidden="true" /> 
+            Internet-based connectivity
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Description */}
+      <motion.p variants={itemVariants} className="text-gray-300 mb-6">
+        {feature.description}
+      </motion.p>
+      
+      {/* Connectivity indicators */}
+      <ConnectivitySection />
+      
+      {/* Content columns for better layout */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Column 1 */}
+        <motion.div variants={itemVariants}>
+          {/* How it works section */}
+          {feature.details?.howItWorks && (
+            <div className="mb-6">
+              <h4 className="text-white text-sm font-semibold mb-3">How It Works</h4>
+              <p className="text-gray-300 text-sm bg-white/5 p-4 rounded-xl border border-white/5">
+                {feature.details.howItWorks}
+              </p>
+            </div>
+          )}
+          
+          {/* Coming Soon */}
+          {feature.details?.comingSoon && (
+            <div>
+              <h4 className="text-white text-sm font-semibold mb-3">Coming Soon</h4>
+              <div>
+                {feature.details.comingSoon.map((item, idx) => (
+                  <ComingSoonItem key={`soon-${idx}`} item={item} />
+                ))}
+              </div>
+            </div>
+          )}
+        </motion.div>
+        
+        {/* Column 2 */}
+        <motion.div variants={itemVariants}>
+          {/* Benefits */}
+          {feature.details?.benefits && (
+            <div className="mb-6">
+              <h4 className="text-white text-sm font-semibold mb-3">Key Benefits</h4>
+              <div>
+                {feature.details.benefits.map((benefit, idx) => (
+                  <BenefitItem key={`benefit-${idx}`} item={benefit} />
+                ))}
+              </div>
+            </div>
+          )}
+        </motion.div>
+      </div>
+      
+      {/* Footer */}
+      <motion.div 
+        variants={itemVariants}
+        className="mt-8 pt-4 border-t border-white/10 flex justify-between items-center"
+      >
+        <div className="flex items-center text-gray-400 text-sm">
+          <UserCheck className="w-4 h-4 mr-2" aria-hidden="true" />
+          <span>Available on launch</span>
+        </div>
+        <motion.button 
+          onClick={onClose}
+          whileTap={{ scale: 0.95 }}
+          className={`px-4 py-2 rounded-lg bg-gradient-to-r ${feature.gradient} text-white font-medium will-change-transform`}
+        >
+          Close
+        </motion.button>
+      </motion.div>
+    </motion.div>
+  );
+});
+
+ModalContent.displayName = 'ModalContent';
 
 function FeatureModal({ isOpen, onClose, feature }: FeatureModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
@@ -125,52 +268,6 @@ function FeatureModal({ isOpen, onClose, feature }: FeatureModalProps) {
       onClose();
     }
   }, [onClose]);
-  
-  // Memoized benefits section
-  const benefitsSection = useMemo(() => (
-    feature.details?.benefits ? (
-      <motion.div variants={itemVariants} className="mb-6">
-        <h4 className="text-white text-sm font-semibold mb-3">Key Benefits</h4>
-        <div>
-          {feature.details.benefits.map((benefit, idx) => (
-            <BenefitItem key={`benefit-${idx}`} item={benefit} />
-          ))}
-        </div>
-      </motion.div>
-    ) : null
-  ), [feature.details?.benefits]);
-
-  // Memoized coming soon section
-  const comingSoonSection = useMemo(() => (
-    feature.details?.comingSoon ? (
-      <motion.div variants={itemVariants}>
-        <h4 className="text-white text-sm font-semibold mb-3">Coming Soon</h4>
-        <div>
-          {feature.details.comingSoon.map((item, idx) => (
-            <ComingSoonItem key={`soon-${idx}`} item={item} />
-          ))}
-        </div>
-      </motion.div>
-    ) : null
-  ), [feature.details?.comingSoon]);
-
-  // Memoized connectivity section
-  const connectivitySection = useMemo(() => (
-    <motion.div variants={itemVariants} className="flex flex-wrap items-center text-sm text-gray-400 mb-6 gap-4">
-      <div className="flex items-center">
-        <Wifi className="w-4 h-4 mr-1 text-blue-400" />
-        <span>Internet-based</span>
-      </div>
-      <div className="flex items-center">
-        <Users className="w-4 h-4 mr-1 text-purple-400" />
-        <span>Friends only</span>
-      </div>
-      <div className="flex items-center">
-        <Lock className="w-4 h-4 mr-1 text-green-400" />
-        <span>End-to-end encrypted</span>
-      </div>
-    </motion.div>
-  ), []);
 
   // Early return if not open to avoid unnecessary rendering
   if (!isOpen) return null;
@@ -184,7 +281,7 @@ function FeatureModal({ isOpen, onClose, feature }: FeatureModalProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.15 }}
             className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100]"
             onClick={handleBackdropClick}
             data-testid="modal-backdrop"
@@ -197,13 +294,13 @@ function FeatureModal({ isOpen, onClose, feature }: FeatureModalProps) {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="fixed inset-x-0 top-16 bottom-0 flex items-start justify-center p-4 z-[101] sm:items-center sm:top-0"
+            className="fixed inset-0 flex items-center justify-center p-4 z-[101] sm:p-6 will-change-transform"
             data-testid="feature-modal"
           >
-            <div className="relative overflow-hidden rounded-2xl bg-black/90 border border-white/10 p-5 shadow-2xl w-full max-w-lg mx-auto max-h-[85vh] overflow-y-auto will-change-transform">
+            <div className="relative rounded-2xl bg-black/90 border border-white/10 p-6 sm:p-8 shadow-2xl w-full max-w-4xl mx-auto will-change-transform">
               {/* Simplified background gradient */}
               <div 
-                className="absolute inset-0 opacity-30 pointer-events-none"
+                className="absolute inset-0 opacity-30 pointer-events-none rounded-2xl"
                 style={{
                   background: `linear-gradient(to bottom right, ${feature.gradient.split('from-')[1].split('/')[0]}/10, ${feature.gradient.split('to-')[1].split('/')[0]}/10)`,
                   filter: 'blur(30px)'
@@ -214,81 +311,15 @@ function FeatureModal({ isOpen, onClose, feature }: FeatureModalProps) {
               {/* Close button - accessible */}
               <motion.button
                 onClick={onClose}
-                whileHover={{ scale: 1.1, backgroundColor: "rgba(255, 255, 255, 0.3)" }}
                 whileTap={{ scale: 0.95 }}
-                className="absolute top-3 right-3 p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors z-20 border border-white/20"
+                className="absolute top-4 right-4 p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors z-20 border border-white/20"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5 text-white" />
               </motion.button>
 
               {/* Content with staggered animation */}
-              <motion.div
-                variants={contentVariants}
-                initial="hidden"
-                animate="visible"
-                className="relative z-10"
-              >
-                {/* Header */}
-                <motion.div 
-                  variants={itemVariants}
-                  className="flex items-center space-x-4 mb-5"
-                >
-                  <div className={`p-3 rounded-xl bg-gradient-to-br ${feature.gradient} relative feature-icon flex-shrink-0`}>
-                    {feature.icon}
-                  </div>
-                  <div>
-                    <h3 className={`text-xl font-bold ${feature.color}`}>{feature.title}</h3>
-                    <div className="flex items-center text-xs text-gray-400">
-                      <Wifi className="w-3 h-3 mr-1" aria-hidden="true" /> 
-                      Internet-based connectivity
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Description */}
-                <motion.p variants={itemVariants} className="text-gray-300 mb-6">
-                  {feature.description}
-                </motion.p>
-                
-                {/* Connectivity indicators */}
-                {connectivitySection}
-                
-                {/* How it works section */}
-                {feature.details?.howItWorks && (
-                  <motion.div variants={itemVariants} className="mb-6">
-                    <h4 className="text-white text-sm font-semibold mb-3">How It Works</h4>
-                    <p className="text-gray-300 text-sm bg-white/5 p-4 rounded-xl border border-white/5">
-                      {feature.details.howItWorks}
-                    </p>
-                  </motion.div>
-                )}
-                
-                {/* Benefits */}
-                {benefitsSection}
-                
-                {/* Coming Soon */}
-                {comingSoonSection}
-                
-                {/* Footer */}
-                <motion.div 
-                  variants={itemVariants}
-                  className="mt-8 pt-4 border-t border-white/10 flex justify-between items-center"
-                >
-                  <div className="flex items-center text-gray-400 text-sm">
-                    <UserCheck className="w-4 h-4 mr-2" aria-hidden="true" />
-                    <span>Available on launch</span>
-                  </div>
-                  <motion.button 
-                    onClick={onClose}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`px-4 py-2 rounded-lg bg-gradient-to-r ${feature.gradient} text-white font-medium`}
-                  >
-                    Close
-                  </motion.button>
-                </motion.div>
-              </motion.div>
+              <ModalContent feature={feature} onClose={onClose} />
             </div>
           </motion.div>
         </>
@@ -297,4 +328,5 @@ function FeatureModal({ isOpen, onClose, feature }: FeatureModalProps) {
   );
 }
 
-export default memo(FeatureModal); 
+// Use React.memo for the entire component
+export default memo(FeatureModal);
