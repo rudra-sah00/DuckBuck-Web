@@ -19,6 +19,7 @@ const geistMono = Geist_Mono({
   preload: true,
 });
 
+
 export const metadata: Metadata = {
   title: "DuckBuck", 
   applicationName: "DuckBuck",
