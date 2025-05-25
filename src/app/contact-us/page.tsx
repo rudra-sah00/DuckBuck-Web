@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback, memo, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, useCallback, memo, Suspense, lazy, createContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MapPin, Send, Loader, CheckCircle, XCircle, Instagram, Linkedin, ArrowUp, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -21,6 +21,22 @@ interface FormErrors {
   email: string;
   message: string;
 }
+
+// Define form context type
+interface FormContextType {
+  touchedFields: Record<keyof FormState, boolean>;
+  formSubmitAttempted: boolean;
+}
+
+// Create form context
+const FormContext = createContext<FormContextType>({
+  touchedFields: {
+    name: false,
+    email: false,
+    message: false
+  },
+  formSubmitAttempted: false
+});
 
 // Lazy load the map component to improve initial load time
 const MapEmbed = lazy(() => import('@/components/MapEmbed').then(mod => ({ default: mod.default })));
@@ -100,6 +116,12 @@ const FormInput = memo(({
   const errorId = error ? `${id}-error` : undefined;
   const descriptionId = ariaDescribedby || errorId;
   
+  // Get the form context
+  const { touchedFields, formSubmitAttempted } = React.useContext(FormContext);
+  
+  // Only show error if field has been touched or form submission was attempted
+  const showError = error && (touchedFields[id as keyof FormState] || formSubmitAttempted);
+  
   return (
     <div className="relative mb-8">
       <label 
@@ -121,13 +143,13 @@ const FormInput = memo(({
           onBlur={onBlur}
           rows={4}
           className={`w-full px-4 py-3 bg-white/5 border ${
-            error ? 'border-red-500' : 'border-white/10'
+            showError ? 'border-red-500' : 'border-white/10'
           } rounded-xl text-white placeholder-transparent focus:outline-none focus:ring-2 
           focus:ring-purple-500 transition-colors resize-none`}
           required={required}
           disabled={disabled}
           maxLength={maxLength}
-          aria-invalid={!!error}
+          aria-invalid={!!showError}
           aria-describedby={descriptionId}
           data-testid={`input-${id}`}
         />
@@ -140,18 +162,18 @@ const FormInput = memo(({
           onFocus={onFocus}
           onBlur={onBlur}
           className={`w-full px-4 py-3 bg-white/5 border ${
-            error ? 'border-red-500' : 'border-white/10'
+            showError ? 'border-red-500' : 'border-white/10'
           } rounded-xl text-white placeholder-transparent focus:outline-none focus:ring-2 
           focus:ring-purple-500 transition-colors`}
           required={required}
           disabled={disabled}
           maxLength={maxLength}
-          aria-invalid={!!error}
+          aria-invalid={!!showError}
           aria-describedby={descriptionId}
           data-testid={`input-${id}`}
         />
       )}
-      {error && (
+      {showError && (
         <div id={errorId} className="absolute -bottom-6 left-0 flex items-center text-red-400 text-sm" role="alert">
           <AlertCircle className="w-4 h-4 mr-1" />
           {error}
@@ -179,11 +201,11 @@ const ContactInfo = memo(() => (
       <div>
         <h3 className="font-semibold text-white">Email</h3>
         <a 
-          href="mailto:admin@duckbuck.app" 
+          href="mailto:contact@duckbuck.app" 
           className="text-gray-400 hover:text-white transition-colors"
           data-testid="contact-email"
         >
-          admin@duckbuck.app
+          contact@duckbuck.app
         </a>
       </div>
     </div>
@@ -194,7 +216,7 @@ const ContactInfo = memo(() => (
       </div>
       <div>
         <h3 className="font-semibold text-white">Location</h3>
-        <p className="text-gray-400">Bangalore, India</p>
+        <p className="text-gray-400">Odisha, India</p>
       </div>
     </div>
 
@@ -206,7 +228,7 @@ const ContactInfo = memo(() => (
             <Loader className="w-6 h-6 animate-spin text-purple-400" />
           </div>
         }>
-          <MapEmbed city="Bangalore" country="Karnataka" />
+          <MapEmbed city="Bhubaneswar" country="Odisha" />
         </Suspense>
       </ErrorBoundary>
     </div>
@@ -236,6 +258,12 @@ export default function ContactUs() {
   const [submitStatus, setSubmitStatus] = useState<null | 'success' | 'error'>(null);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({
+    name: false,
+    email: false,
+    message: false
+  });
+  const [formSubmitAttempted, setFormSubmitAttempted] = useState(false);
   
   // Use refs to track previous state and avoid unnecessary renders
   const containerRef = useRef<HTMLDivElement>(null);
@@ -250,25 +278,75 @@ export default function ContactUs() {
     setFocusedField(field);
   }, []);
 
+  // Validate single field
+  const validateField = useCallback((fieldName: keyof FormState) => {
+    const value = formState[fieldName];
+    let error = '';
+    
+    switch(fieldName) {
+      case 'name':
+        if (!value.trim()) {
+          error = 'Name is required';
+        } else if (value.trim().length < 2) {
+          error = 'Name must be at least 2 characters';
+        }
+        break;
+      case 'email':
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!value.trim()) {
+          error = 'Email is required';
+        } else if (!emailRegex.test(value)) {
+          error = 'Please enter a valid email address';
+        }
+        break;
+      case 'message':
+        if (!value.trim()) {
+          error = 'Message is required';
+        } else if (value.trim().length < 10) {
+          error = 'Message must be at least 10 characters';
+        }
+        break;
+    }
+    
+    setFormErrors(prev => ({
+      ...prev,
+      [fieldName]: error
+    }));
+    
+    return !error;
+  }, [formState]);
+
   const handleFieldBlur = useCallback(() => {
+    const field = focusedField as keyof FormState;
     setFocusedField(null);
-    // Validate the form on blur for a better user experience
-    validateForm();
-  }, []);
+    
+    if (field) {
+      // Mark field as touched
+      setTouchedFields(prev => ({
+        ...prev,
+        [field]: true
+      }));
+      
+      // Only validate this specific field if it's been touched
+      validateField(field);
+    }
+  }, [focusedField, validateField]);
 
   const handleFormChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
+    const fieldName = id as keyof FormState;
+    
     setFormState(prev => {
-      const newState = { ...prev, [id]: value };
+      const newState = { ...prev, [fieldName]: value };
       previousFormState.current = newState;
       return newState;
     });
-    // Clear error when user starts typing
-    setFormErrors(prev => ({
-      ...prev,
-      [id]: ''
-    }));
-  }, []);
+    
+    // If the field was previously touched or form was submitted, validate on change
+    if (touchedFields[fieldName] || formSubmitAttempted) {
+      validateField(fieldName);
+    }
+  }, [touchedFields, formSubmitAttempted, validateField]);
 
   // Optimize scroll handler with requestAnimationFrame and debounce
   useEffect(() => {
@@ -294,48 +372,27 @@ export default function ContactUs() {
 
   // Validate form function
   const validateForm = useCallback(() => {
-    const errors: FormErrors = {
-      name: '',
-      email: '',
-      message: ''
-    };
-    let isValid = true;
-
-    // Name validation
-    if (!formState.name.trim()) {
-      errors.name = 'Name is required';
-      isValid = false;
-    } else if (formState.name.trim().length < 2) {
-      errors.name = 'Name must be at least 2 characters';
-      isValid = false;
-    }
-
-    // Email validation with regex
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formState.email.trim()) {
-      errors.email = 'Email is required';
-      isValid = false;
-    } else if (!emailRegex.test(formState.email)) {
-      errors.email = 'Please enter a valid email address';
-      isValid = false;
-    }
-
-    // Message validation
-    if (!formState.message.trim()) {
-      errors.message = 'Message is required';
-      isValid = false;
-    } else if (formState.message.trim().length < 10) {
-      errors.message = 'Message must be at least 10 characters';
-      isValid = false;
-    }
-
-    setFormErrors(errors);
-    return isValid;
-  }, [formState]);
+    // Mark all fields as touched when validating the entire form
+    setTouchedFields({
+      name: true,
+      email: true,
+      message: true
+    });
+    
+    // Validate each field and return whether all are valid
+    const nameValid = validateField('name');
+    const emailValid = validateField('email');
+    const messageValid = validateField('message');
+    
+    return nameValid && emailValid && messageValid;
+  }, [validateField]);
 
   // Form submission with proper error handling
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Mark that a submission attempt was made
+    setFormSubmitAttempted(true);
     
     // Validate form before submission
     if (!validateForm()) {
@@ -377,6 +434,14 @@ export default function ContactUs() {
         name: '',
         email: '',
         message: ''
+      });
+      
+      // Reset form state
+      setFormSubmitAttempted(false);
+      setTouchedFields({
+        name: false,
+        email: false,
+        message: false
       });
       
       // Scroll to top of form
@@ -465,80 +530,82 @@ export default function ContactUs() {
           <ErrorBoundary FallbackComponent={ErrorFallback}>
             <SubmitMessage />
             
-            <form 
-              ref={formRef}
-              onSubmit={handleSubmit} 
-              className="bg-white/5 backdrop-blur-sm p-8 rounded-2xl border border-white/10"
-              noValidate
-              aria-label="Contact form"
-              data-testid="contact-form"
-            >
-              <FormInput 
-                id="name"
-                label="Name"
-                value={formState.name}
-                onChange={handleFormChange}
-                onFocus={() => handleFieldFocus('name')}
-                onBlur={handleFieldBlur}
-                error={formErrors.name}
-                focused={focusedField === 'name'}
-                disabled={isSubmitting}
-                maxLength={50}
-                aria-describedby="name-hint"
-              />
-              
-              <FormInput 
-                id="email"
-                type="email"
-                label="Email"
-                value={formState.email}
-                onChange={handleFormChange}
-                onFocus={() => handleFieldFocus('email')}
-                onBlur={handleFieldBlur}
-                error={formErrors.email}
-                focused={focusedField === 'email'}
-                disabled={isSubmitting}
-                maxLength={100}
-                aria-describedby="email-hint"
-              />
-              
-              <FormInput 
-                id="message"
-                type="textarea"
-                label="Message"
-                value={formState.message}
-                onChange={handleFormChange}
-                onFocus={() => handleFieldFocus('message')}
-                onBlur={handleFieldBlur}
-                error={formErrors.message}
-                focused={focusedField === 'message'}
-                disabled={isSubmitting}
-                maxLength={500}
-                aria-describedby="message-hint"
-              />
-              
-              <motion.button
-                ref={submitButtonRef}
-                type="submit"
-                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 py-3 rounded-xl text-white font-medium flex items-center justify-center gap-2 hover:from-purple-500 hover:to-pink-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:from-purple-600 disabled:hover:to-pink-600"
-                disabled={isSubmitting}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                data-testid="submit-button"
+            <FormContext.Provider value={{ touchedFields, formSubmitAttempted }}>
+              <form 
+                ref={formRef}
+                onSubmit={handleSubmit} 
+                className="bg-white/5 backdrop-blur-sm p-8 rounded-2xl border border-white/10"
+                noValidate
+                aria-label="Contact form"
+                data-testid="contact-form"
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader className="w-5 h-5 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-5 h-5" />
-                    Send Message
-                  </>
-                )}
-              </motion.button>
-            </form>
+                <FormInput 
+                  id="name"
+                  label="Name"
+                  value={formState.name}
+                  onChange={handleFormChange}
+                  onFocus={() => handleFieldFocus('name')}
+                  onBlur={handleFieldBlur}
+                  error={formErrors.name}
+                  focused={focusedField === 'name'}
+                  disabled={isSubmitting}
+                  maxLength={50}
+                  aria-describedby="name-hint"
+                />
+                
+                <FormInput 
+                  id="email"
+                  type="email"
+                  label="Email"
+                  value={formState.email}
+                  onChange={handleFormChange}
+                  onFocus={() => handleFieldFocus('email')}
+                  onBlur={handleFieldBlur}
+                  error={formErrors.email}
+                  focused={focusedField === 'email'}
+                  disabled={isSubmitting}
+                  maxLength={100}
+                  aria-describedby="email-hint"
+                />
+                
+                <FormInput 
+                  id="message"
+                  type="textarea"
+                  label="Message"
+                  value={formState.message}
+                  onChange={handleFormChange}
+                  onFocus={() => handleFieldFocus('message')}
+                  onBlur={handleFieldBlur}
+                  error={formErrors.message}
+                  focused={focusedField === 'message'}
+                  disabled={isSubmitting}
+                  maxLength={500}
+                  aria-describedby="message-hint"
+                />
+                
+                <motion.button
+                  ref={submitButtonRef}
+                  type="submit"
+                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 py-3 rounded-xl text-white font-medium flex items-center justify-center gap-2 hover:from-purple-500 hover:to-pink-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:from-purple-600 disabled:hover:to-pink-600"
+                  disabled={isSubmitting}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  data-testid="submit-button"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader className="w-5 h-5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5" />
+                      Send Message
+                    </>
+                  )}
+                </motion.button>
+              </form>
+            </FormContext.Provider>
           </ErrorBoundary>
         </motion.div>
         

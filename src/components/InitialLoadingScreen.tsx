@@ -15,6 +15,9 @@ const InitialLoadingScreen = memo(({ onLoadComplete }: LoadingScreenProps) => {
   const [blurAmount, setBlurAmount] = useState(0);
   
   useEffect(() => {
+    // Prevent scrolling during loading
+    document.body.style.overflow = 'hidden';
+    
     // Progress animation with optimized interval timing (33ms is ~30fps)
     const progressInterval = setInterval(() => {
       setProgress(prev => {
@@ -51,6 +54,8 @@ const InitialLoadingScreen = memo(({ onLoadComplete }: LoadingScreenProps) => {
     
     // Complete loading after exit animation
     const loadingTimer = setTimeout(() => {
+      // Enable scrolling once loading is complete
+      document.body.style.overflow = '';
       onLoadComplete();
     }, 1700); // Reduced from 2700ms
 
@@ -58,6 +63,8 @@ const InitialLoadingScreen = memo(({ onLoadComplete }: LoadingScreenProps) => {
       clearTimeout(loadingTimer);
       clearTimeout(exitTimer);
       clearInterval(progressInterval);
+      // Ensure scrolling is restored if component unmounts early
+      document.body.style.overflow = '';
     };
   }, [onLoadComplete]);
 

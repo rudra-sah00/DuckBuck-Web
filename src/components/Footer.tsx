@@ -182,7 +182,7 @@ const EmailSection = memo(({
     onHoverEnd={onHoverEnd}
   >
     <Mail className="h-4 w-4 group-hover:text-purple-400 transition-colors" />
-    <span className="group-hover:text-purple-400 transition-colors">admin@duckbuck.app</span>
+    <span className="group-hover:text-purple-400 transition-colors">hello@duckbuck.app</span>
     {showEmailCopied && (
       <motion.span
         initial={{ opacity: 0, x: -10 }}

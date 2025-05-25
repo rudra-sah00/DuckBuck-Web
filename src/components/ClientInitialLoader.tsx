@@ -9,7 +9,7 @@ const InitialLoadingScreen = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="fixed inset-0 flex items-center justify-center bg-black">
+      <div className="fixed inset-0 flex items-center justify-center bg-black z-50">
         <div className="w-12 h-12 border-4 border-gray-800 border-t-blue-500 rounded-full animate-spin" />
       </div>
     )
@@ -30,19 +30,30 @@ function ClientInitialLoader({ children }: ClientInitialLoaderProps) {
     setHasMounted(true);
     setIsLoading(true);
     
+    // Prevent scrolling when loading starts
+    document.body.style.overflow = 'hidden';
+    
     // Auto-fallback in case loading gets stuck
     const timeoutId = setTimeout(() => {
       setIsLoading(false);
+      // Enable scrolling after timeout
+      document.body.style.overflow = '';
     }, 5000); // 5-second safety timeout
     
     // Cleanup function to prevent memory leaks
     return () => {
       clearTimeout(timeoutId);
+      // Ensure scrolling is restored if component unmounts
+      document.body.style.overflow = '';
     };
   }, []);
 
   const handleLoadComplete = () => {
     setIsLoading(false);
+    // Enable scrolling when load is complete
+    setTimeout(() => {
+      document.body.style.overflow = '';
+    }, 300); // Small delay to ensure animations complete
   };
 
   // Return just children on server, full implementation on client

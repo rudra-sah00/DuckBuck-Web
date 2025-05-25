@@ -7,6 +7,7 @@ import { TextHoverEffect } from './ui/text-effect';
 export default function Hero() {
   const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Check if we're on mobile and handle resize
   useEffect(() => {
@@ -29,8 +30,58 @@ export default function Hero() {
     };
   }, []);
 
+  // Handle scroll locking during page load
+  useEffect(() => {
+    // Lock scroll while loading
+    if (isLoading) {
+      document.body.style.overflow = 'hidden';
+      
+      // Listen for when resources are loaded
+      const handleLoad = () => {
+        // Add a small delay to ensure animations and transitions complete
+        setTimeout(() => {
+          setIsLoading(false);
+          document.body.style.overflow = '';
+        }, 800);
+      };
+      
+      // If document is already loaded, call handleLoad immediately
+      if (document.readyState === 'complete') {
+        handleLoad();
+      } else {
+        window.addEventListener('load', handleLoad);
+        
+        // Fallback loader in case load event doesn't fire
+        const fallbackTimeout = setTimeout(() => {
+          setIsLoading(false);
+          document.body.style.overflow = '';
+        }, 3000);
+        
+        return () => {
+          window.removeEventListener('load', handleLoad);
+          clearTimeout(fallbackTimeout);
+        };
+      }
+    }
+    
+    // Cleanup when component unmounts
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isLoading]);
+
   return (
     <section className="relative min-h-screen bg-black overflow-hidden">
+      {/* Loading overlay */}
+      {isLoading && (
+        <div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
+          <div className="flex flex-col items-center">
+            <div className="w-16 h-16 border-t-4 border-b-4 border-purple-500 rounded-full animate-spin"></div>
+            <p className="mt-4 text-white text-lg">Loading experience...</p>
+          </div>
+        </div>
+      )}
+      
       {/* Positioned header */}
       <div className="absolute top-0 left-0 w-full z-10">
         <Header />
