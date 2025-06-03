@@ -1,20 +1,22 @@
 // API utilities for DuckBuck
 
 // API configuration - always use HTTPS for production API
-export const API_BASE_URL = 'https://api.duckbuck.app/api';
+export const API_BASE_URL = 'https://duckbuck-api-814867453885.asia-southeast1.run.app';
 
 export const API_ENDPOINTS = {
-  waitlist: `${API_BASE_URL}/waitlist`,
-  contact: `${API_BASE_URL}/contact/submit`
+  contact: `${API_BASE_URL}/api/v1/contact/submit`,
+  newsletter: `${API_BASE_URL}/api/v1/newsletter/subscribe`,
 };
 
-export const API_KEY = 'b5735G58099503d10ab75a2d795bd19e03e07fa6059641ffac6546fe798b89Oc';
+export const API_KEY = 'tIo1wN84NxreXE+5vU3ksfX3QluRgwlm+8D0OzFQfFhaShzWFc3qX*^GeBZTvHX==j';
 
 // Interface for API responses
 export interface ApiResponse<T = any> {
-  success: boolean;
+  success?: boolean;
+  status?: string;
   message?: string;
   data?: T;
+  error?: string;
 }
 
 /**
@@ -26,14 +28,10 @@ export async function apiCall<T = any>(
   data?: any
 ): Promise<ApiResponse<T>> {
   try {
-    console.log(`Making ${method} request to: ${endpoint}`);
-    
-    // Make sure endpoint is always using HTTPS
     let secureEndpoint = endpoint;
     if (secureEndpoint.startsWith('http:')) {
       secureEndpoint = secureEndpoint.replace('http:', 'https:');
     }
-    
     const response = await fetch(secureEndpoint, {
       method,
       headers: {
@@ -43,45 +41,21 @@ export async function apiCall<T = any>(
       mode: 'cors',
       body: data ? JSON.stringify(data) : undefined,
     });
-
-    // If the server responded but with an error status
-    if (!response.ok) {
-      console.error(`Server responded with status: ${response.status}`);
-      // Try to parse the error message if possible
-      try {
-        const errorData = await response.json();
-        return {
-          success: false,
-          message: errorData.message || `Error: ${response.status} ${response.statusText}`
-        };
-      } catch (parseError) {
-        // If we can't parse the error JSON, return a generic error
-        return {
-          success: false,
-          message: `Server error: ${response.status} ${response.statusText}`
-        };
-      }
-    }
-
-    // Parse successful response
     const result = await response.json();
+    if (!response.ok) {
+      return {
+        ...result,
+        success: false,
+        message: result.message || `Error: ${response.status} ${response.statusText}`,
+      };
+    }
     return result;
   } catch (error: any) {
-    console.error('API call error:', error);
-    
-    // Network errors (like CORS or connection issues)
     return {
       success: false,
       message: error.message || 'Network error. Please try again later.'
     };
   }
-}
-
-/**
- * Join waitlist API call
- */
-export async function joinWaitlist(email: string): Promise<ApiResponse> {
-  return apiCall(API_ENDPOINTS.waitlist, 'POST', { email });
 }
 
 /**
@@ -93,4 +67,14 @@ export async function sendContactForm(data: {
   message: string;
 }): Promise<ApiResponse> {
   return apiCall(API_ENDPOINTS.contact, 'POST', data);
+}
+
+/**
+ * Subscribe to newsletter API call
+ */
+export async function subscribeNewsletter(data: {
+  email: string;
+  name?: string;
+}): Promise<ApiResponse> {
+  return apiCall(API_ENDPOINTS.newsletter, 'POST', data);
 }

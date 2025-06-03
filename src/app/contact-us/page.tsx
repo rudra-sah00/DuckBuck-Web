@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback, memo, Suspense, lazy, createContext } from 'react';
+import React, { useState, useEffect, useRef, memo, Suspense, lazy, createContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MapPin, Send, Loader, CheckCircle, XCircle, Instagram, Linkedin, ArrowUp, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useRouter } from 'next/navigation';
 import { ErrorBoundary } from 'react-error-boundary';
 import { sendContactForm, API_ENDPOINTS, API_KEY } from '@/lib/api';
+import { useContactForm } from '@/hooks/useContactForm';
 
 // Define form state types
 interface FormState {
@@ -243,110 +244,28 @@ const ContactInfo = memo(() => (
 ContactInfo.displayName = 'ContactInfo';
 
 export default function ContactUs() {
+  const {
+    formState,
+    setFormState,
+    formErrors,
+    isSubmitting,
+    submitStatus,
+    focusedField,
+    touchedFields,
+    formSubmitAttempted,
+    handleFieldFocus,
+    handleFieldBlur,
+    handleFormChange,
+    handleSubmit,
+  } = useContactForm();
+
   const router = useRouter();
-  const [formState, setFormState] = useState<FormState>({
-    name: '',
-    email: '',
-    message: ''
-  });
-  const [formErrors, setFormErrors] = useState<FormErrors>({
-    name: '',
-    email: '',
-    message: ''
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<null | 'success' | 'error'>(null);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
-  const [showScrollTop, setShowScrollTop] = useState(false);
-  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({
-    name: false,
-    email: false,
-    message: false
-  });
-  const [formSubmitAttempted, setFormSubmitAttempted] = useState(false);
-  
-  // Use refs to track previous state and avoid unnecessary renders
   const containerRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const previousFormState = useRef(formState);
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const scrollListenerRef = useRef<(() => void) | null>(null);
   const isScrolling = useRef(false);
-  const submitButtonRef = useRef<HTMLButtonElement>(null);
-
-  // Memoize handlers to prevent recreation on each render
-  const handleFieldFocus = useCallback((field: string) => {
-    setFocusedField(field);
-  }, []);
-
-  // Validate single field
-  const validateField = useCallback((fieldName: keyof FormState) => {
-    const value = formState[fieldName];
-    let error = '';
-    
-    switch(fieldName) {
-      case 'name':
-        if (!value.trim()) {
-          error = 'Name is required';
-        } else if (value.trim().length < 2) {
-          error = 'Name must be at least 2 characters';
-        }
-        break;
-      case 'email':
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!value.trim()) {
-          error = 'Email is required';
-        } else if (!emailRegex.test(value)) {
-          error = 'Please enter a valid email address';
-        }
-        break;
-      case 'message':
-        if (!value.trim()) {
-          error = 'Message is required';
-        } else if (value.trim().length < 10) {
-          error = 'Message must be at least 10 characters';
-        }
-        break;
-    }
-    
-    setFormErrors(prev => ({
-      ...prev,
-      [fieldName]: error
-    }));
-    
-    return !error;
-  }, [formState]);
-
-  const handleFieldBlur = useCallback(() => {
-    const field = focusedField as keyof FormState;
-    setFocusedField(null);
-    
-    if (field) {
-      // Mark field as touched
-      setTouchedFields(prev => ({
-        ...prev,
-        [field]: true
-      }));
-      
-      // Only validate this specific field if it's been touched
-      validateField(field);
-    }
-  }, [focusedField, validateField]);
-
-  const handleFormChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { id, value } = e.target;
-    const fieldName = id as keyof FormState;
-    
-    setFormState(prev => {
-      const newState = { ...prev, [fieldName]: value };
-      previousFormState.current = newState;
-      return newState;
-    });
-    
-    // If the field was previously touched or form was submitted, validate on change
-    if (touchedFields[fieldName] || formSubmitAttempted) {
-      validateField(fieldName);
-    }
-  }, [touchedFields, formSubmitAttempted, validateField]);
 
   // Optimize scroll handler with requestAnimationFrame and debounce
   useEffect(() => {
@@ -369,99 +288,6 @@ export default function ContactUs() {
       }
     };
   }, []);
-
-  // Validate form function
-  const validateForm = useCallback(() => {
-    // Mark all fields as touched when validating the entire form
-    setTouchedFields({
-      name: true,
-      email: true,
-      message: true
-    });
-    
-    // Validate each field and return whether all are valid
-    const nameValid = validateField('name');
-    const emailValid = validateField('email');
-    const messageValid = validateField('message');
-    
-    return nameValid && emailValid && messageValid;
-  }, [validateField]);
-
-  // Form submission with proper error handling
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Mark that a submission attempt was made
-    setFormSubmitAttempted(true);
-    
-    // Validate form before submission
-    if (!validateForm()) {
-      // Focus on the first field with an error
-      if (formErrors.name) {
-        document.getElementById('name')?.focus();
-      } else if (formErrors.email) {
-        document.getElementById('email')?.focus();
-      } else if (formErrors.message) {
-        document.getElementById('message')?.focus();
-      }
-      return;
-    }
-    
-    setIsSubmitting(true);
-    setSubmitStatus(null);
-    
-    try {
-      const response = await sendContactForm(formState);
-      
-      if (!response.success) {
-        throw new Error(response.message || 'Failed to send message');
-      }
-      
-      // Successful submission
-      setSubmitStatus('success');
-      
-      // Trigger confetti animation on success
-      if (typeof window !== 'undefined') {
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
-      }
-      
-      // Reset form
-      setFormState({
-        name: '',
-        email: '',
-        message: ''
-      });
-      
-      // Reset form state
-      setFormSubmitAttempted(false);
-      setTouchedFields({
-        name: false,
-        email: false,
-        message: false
-      });
-      
-      // Scroll to top of form
-      containerRef.current?.scrollIntoView({ behavior: 'smooth' });
-      
-    } catch (error) {
-      console.error('Error submitting form:', error);
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Handle scroll to top
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  };
 
   // Form submit message component
   const SubmitMessage = () => {
@@ -502,6 +328,14 @@ export default function ContactUs() {
     }
     
     return null;
+  };
+
+  // Handle scroll to top
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   };
 
   return (

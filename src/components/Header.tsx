@@ -72,32 +72,10 @@ function Header() {
         </Link>
 
         <nav className="hidden md:flex items-center space-x-8">
-          <Link 
-            href="/versions" 
-            className="relative group"
-            onClick={(e) => handleNavigation(e, '/versions')}
-          >
-            <span className="text-gray-300 transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-pink-600">
-              Versions
-            </span>
-            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-600 group-hover:w-full transition-all duration-300"></span>
-          </Link>
+          {/* Versions link removed */}
         </nav>
 
-        <Link 
-          href="/versions" 
-          className="md:hidden relative group"
-          onClick={(e) => handleNavigation(e, '/versions')}
-        >
-          <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500/10 to-pink-500/10 hover:from-purple-500/20 hover:to-pink-500/20 transition-all duration-300">
-            <svg className="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="6" y1="3" x2="6" y2="15"></line>
-              <circle cx="18" cy="6" r="3"></circle>
-              <circle cx="6" cy="18" r="3"></circle>
-              <path d="M18 9a9 9 0 0 1-9 9"></path>
-            </svg>
-          </div>
-        </Link>
+        {/* Mobile versions link removed */}
       </div>
 
       <AnimatePresence mode="wait">

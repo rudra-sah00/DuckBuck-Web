@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClientInitialLoader from "@/components/ClientInitialLoader";
-import ClientWaitlistPopup from "@/components/client/ClientWaitlistPopup";
 
 // Optimize font loading by preloading only the latin subset
 const geistSans = Geist({
@@ -66,7 +65,6 @@ export default function RootLayout({
       >
         <ClientInitialLoader>
           {children}
-          <ClientWaitlistPopup delayMs={5000} />
         </ClientInitialLoader>
       </body>
     </html>
