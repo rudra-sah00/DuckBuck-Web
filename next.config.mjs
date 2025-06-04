@@ -19,7 +19,7 @@ const nextConfig = {
   // Environment variables configuration
   env: {
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
-    API_KEY: process.env.API_KEY,
+    NEXT_PUBLIC_API_KEY: process.env.API_KEY, // Expose for client-side use
   },
 };
 
