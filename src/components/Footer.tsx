@@ -165,7 +165,7 @@ const EmailSection = memo(({
 EmailSection.displayName = 'EmailSection';
 
 // Lazy-load Spline only on the client to avoid multiple Three.js instances
-const Spline = dynamic(() => import('@splinetool/react-spline'), { ssr: false });
+const Spline = dynamic(() => import('@splinetool/react-spline').then(mod => mod.default), { ssr: false });
 
 // --- Footer Main Component ---
 function Footer() {
