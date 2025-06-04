@@ -6,7 +6,7 @@ import { Mail, MapPin, Send, Loader, CheckCircle, XCircle, Instagram, Linkedin, 
 import confetti from 'canvas-confetti';
 import { useRouter } from 'next/navigation';
 import { ErrorBoundary } from 'react-error-boundary';
-import { sendContactForm, API_ENDPOINTS, API_KEY } from '@/lib/api';
+import { sendContactForm, API_ENDPOINTS } from '@/lib/api';
 import { useContactForm } from '@/hooks/useContactForm';
 
 // Define form state types
