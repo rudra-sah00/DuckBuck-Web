@@ -281,20 +281,28 @@ function Footer() {
                   setNewsletterLoading(true);
                   setNewsletterError('');
                   setNewsletterSuccess(false);
-                  const form = e.currentTarget;
-                  const email = form.newsletterEmail.value;
-                  if (email && /^[^\s@]+@[^"\s]+\.[^\s@]+$/.test(email)) {
-                    const res = await subscribeNewsletter({ email });
-                    setNewsletterLoading(false);
-                    if (res && (res.success || res.status === 'success')) {
-                      setNewsletterSuccess(true);
-                      form.reset();
+                  
+                  try {
+                    const form = e.currentTarget;
+                    const email = form.newsletterEmail.value;
+                    
+                    if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                      const res = await subscribeNewsletter({ email });
+                      setNewsletterLoading(false);
+                      
+                      if (res && (res.success || res.status === 'success')) {
+                        setNewsletterSuccess(true);
+                        form.reset();
+                      } else {
+                        setNewsletterError(res?.message || 'Subscription failed. Please try again.');
+                      }
                     } else {
-                      setNewsletterError(res?.message || 'Subscription failed. Please try again.');
+                      setNewsletterLoading(false);
+                      setNewsletterError('Please enter a valid email address.');
                     }
-                  } else {
+                  } catch (error) {
                     setNewsletterLoading(false);
-                    setNewsletterError('Please enter a valid email address.');
+                    setNewsletterError('Something went wrong. Please try again.');
                   }
                 }}
               >

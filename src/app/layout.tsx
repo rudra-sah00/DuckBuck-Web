@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClientInitialLoader from "@/components/ClientInitialLoader";
+import ErrorSuppression from "@/components/ErrorSuppression";
 
 // Optimize font loading by preloading only the latin subset
 const geistSans = Geist({
@@ -63,6 +64,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-black`}
       >
+        <ErrorSuppression />
         <ClientInitialLoader>
           {children}
         </ClientInitialLoader>
