@@ -1,14 +1,14 @@
 // API utilities for DuckBuck
 
-// API configuration - always use HTTPS for production API
-export const API_BASE_URL = 'http://localhost:8080';
+// API configuration - use environment variables
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://duckbuck-api-814867453885.asia-southeast1.run.app';
 
 export const API_ENDPOINTS = {
   contact: `${API_BASE_URL}/api/v1/contact/submit`,
   newsletter: `${API_BASE_URL}/api/v1/newsletter/subscribe`,
 };
 
-export const API_KEY = 'tIo1wN84NxreXE+5vU3ksfX3QluRgwlm+8D0OzFQfFhaShzWFc3qX*^GeBZTvHX==j';
+export const API_KEY = process.env.API_KEY || 'tIo1wN84NxreXE+5vU3ksfX3QluRgwlm+8D0OzFQfFhaShzWFc3qX*^GeBZTvHX==j';
 
 // Interface for API responses
 export interface ApiResponse<T = any> {

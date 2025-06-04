@@ -15,6 +15,12 @@ const nextConfig = {
 
   // Add trailing slash for better compatibility with static hosting
   trailingSlash: true,
+
+  // Environment variables configuration
+  env: {
+    NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+    API_KEY: process.env.API_KEY,
+  },
 };
 
 export default nextConfig;
