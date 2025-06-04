@@ -2,8 +2,14 @@
 
 import { useMotionValue, motion, useMotionTemplate } from "motion/react";
 import React, { MouseEvent as ReactMouseEvent, useState } from "react";
-import { CanvasRevealEffect } from "@/components/ui/canvas-reveal-effect";
+import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
+
+// Dynamically load CanvasRevealEffect to avoid Three.js conflicts
+const CanvasRevealEffect = dynamic(() => import("@/components/ui/canvas-reveal-effect").then(mod => ({ default: mod.CanvasRevealEffect })), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 opacity-0" />
+});
 
 export const CardSpotlight = ({
   children,

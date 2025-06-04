@@ -164,14 +164,10 @@ const EmailSection = memo(({
 ));
 EmailSection.displayName = 'EmailSection';
 
-// Lazy-load Spline only on the client to avoid multiple Three.js instances
-const SplineWrapper = dynamic(() => import('./SplineWrapper'), { ssr: false });
-
 // --- Footer Main Component ---
 function Footer() {
   const [emailHovered, setEmailHovered] = useState(false);
   const [showEmailCopied, setShowEmailCopied] = useState(false);
-  const [splineLoaded, setSplineLoaded] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [newsletterError, setNewsletterError] = useState('');
@@ -197,16 +193,14 @@ function Footer() {
   const backgroundContent = useMemo(() => (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {!isMobile && (
-        <div className="absolute inset-0" style={{ opacity: splineLoaded ? 0.6 : 0, transition: 'opacity 1s ease-in-out' }}>
-          <SplineWrapper scene="/footer.splinecode" onLoad={() => setSplineLoaded(true)} />
-        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black to-purple-900/20 opacity-60" />
       )}
       <div 
         className="absolute inset-0 bg-gradient-to-b from-black to-purple-900/20 opacity-70"
-        style={{ opacity: isMobile || !splineLoaded ? 0.7 : 0, transition: 'opacity 1s ease-in-out' }}
+        style={{ opacity: isMobile ? 0.7 : 0.3, transition: 'opacity 1s ease-in-out' }}
       />
     </div>
-  ), [isMobile, splineLoaded]);
+  ), [isMobile]);
 
   const socialLinksSection = useMemo(() => (
     <div className="flex space-x-4">
@@ -290,18 +284,13 @@ function Footer() {
                   const form = e.currentTarget;
                   const email = form.newsletterEmail.value;
                   if (email && /^[^\s@]+@[^"\s]+\.[^\s@]+$/.test(email)) {
-                    try {
-                      const res = await subscribeNewsletter({ email });
-                      setNewsletterLoading(false);
-                      if (res && (res.success || res.status === 'success')) {
-                        setNewsletterSuccess(true);
-                        form.reset();
-                      } else {
-                        setNewsletterError('Please try again');
-                      }
-                    } catch (error) {
-                      setNewsletterLoading(false);
-                      setNewsletterError('Please try again');
+                    const res = await subscribeNewsletter({ email });
+                    setNewsletterLoading(false);
+                    if (res && (res.success || res.status === 'success')) {
+                      setNewsletterSuccess(true);
+                      form.reset();
+                    } else {
+                      setNewsletterError(res?.message || 'Subscription failed. Please try again.');
                     }
                   } else {
                     setNewsletterLoading(false);

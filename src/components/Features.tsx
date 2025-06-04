@@ -5,7 +5,12 @@ import { motion, LazyMotion, domAnimation, m, useInView } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { Radio, Users, MessageSquare, Lock, Bell, Shield, ChevronDown } from 'lucide-react';
 import { useMotionValue, useMotionTemplate } from "motion/react";
-import { CanvasRevealEffect } from "@/components/ui/canvas-reveal-effect";
+
+// Dynamically load CanvasRevealEffect to avoid Three.js conflicts
+const CanvasRevealEffect = dynamic(() => import("@/components/ui/canvas-reveal-effect").then(mod => ({ default: mod.CanvasRevealEffect })), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 opacity-0" />
+});
 
 // Dynamically load FeatureModal with prefetch to reduce initial load but improve UX
 const FeatureModal = dynamic(() => import('./FeatureModal'), {

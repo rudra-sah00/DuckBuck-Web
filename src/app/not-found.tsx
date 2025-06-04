@@ -1,15 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
-import Spline from '@splinetool/react-spline';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Home } from 'lucide-react';
 
 export default function NotFound() {
   const [isLoading, setIsLoading] = useState(true);
-  const [splineLoaded, setSplineLoaded] = useState(false);
-  const splineContainerRef = useRef<HTMLDivElement>(null);
 
   // Update loading state after component mount
   useEffect(() => {
@@ -20,16 +17,14 @@ export default function NotFound() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Handle Spline load event
-  const handleSplineLoad = () => {
-    setSplineLoaded(true);
-  };
-
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-between relative overflow-hidden">
-      {/* Loading state - shown during initial load */}
+    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center relative overflow-hidden">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-b from-purple-900/30 to-black opacity-70" />
+      
+      {/* Loading state */}
       <AnimatePresence>
-        {(isLoading || !splineLoaded) && (
+        {isLoading && (
           <motion.div 
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -41,45 +36,41 @@ export default function NotFound() {
         )}
       </AnimatePresence>
 
-      {/* 3D Spline Animation - optimized with proper loading state management */}
-      <div 
-        ref={splineContainerRef}
-        className="absolute inset-0 flex items-center justify-center"
-        style={{ 
-          opacity: splineLoaded ? 1 : 0, 
-          transition: 'opacity 0.5s ease-in-out',
-          willChange: 'opacity'
-        }}
-      >
-        {!isLoading && (
-          <Spline 
-            scene="/404.splinecode" 
-            onLoad={handleSplineLoad}
-          />
-        )}
-      </div>
-      
-      {/* Empty div to push content apart */}
-      <div className="flex-1"></div>
+      {/* Content */}
+      <div className="relative z-10 text-center space-y-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.5 }}
+        >
+          <h1 className="text-9xl font-bold bg-gradient-to-r from-yellow-500 to-orange-500 bg-clip-text text-transparent">
+            404
+          </h1>
+          <h2 className="text-2xl font-semibold mt-4 text-gray-300">
+            Page Not Found
+          </h2>
+          <p className="text-gray-400 mt-2 max-w-md mx-auto">
+            The page you're looking for doesn't exist or has been moved.
+          </p>
+        </motion.div>
 
-      {/* Only the home button at the bottom */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1, duration: 0.5 }}
-        className="relative z-10 mb-8"
-      >
-        <Link href="/">
-          <motion.button
-            className="px-8 py-3 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-medium flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <Home size={20} />
-            Return Home
-          </motion.button>
-        </Link>
-      </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6, duration: 0.5 }}
+        >
+          <Link href="/">
+            <motion.button
+              className="px-8 py-3 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-medium flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 mx-auto"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Home size={20} />
+              Return Home
+            </motion.button>
+          </Link>
+        </motion.div>
+      </div>
     </div>
   );
 } 
