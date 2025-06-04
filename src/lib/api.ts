@@ -1,14 +1,11 @@
 // API utilities for DuckBuck
 
-// API configuration - use environment variables
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://duckbuck-api-814867453885.asia-southeast1.run.app';
-
+// API configuration - use Next.js API routes to proxy requests
+// This hides the actual backend URL from the frontend for security
 export const API_ENDPOINTS = {
-  contact: `${API_BASE_URL}/api/v1/contact/submit`,
-  newsletter: `${API_BASE_URL}/api/v1/newsletter/subscribe`,
+  contact: '/api/contact',
+  newsletter: '/api/newsletter',
 };
-
-export const API_KEY = process.env.API_KEY || 'tIo1wN84NxreXE+5vU3ksfX3QluRgwlm+8D0OzFQfFhaShzWFc3qX*^GeBZTvHX==j';
 
 // Interface for API responses
 export interface ApiResponse<T = any> {
@@ -21,6 +18,7 @@ export interface ApiResponse<T = any> {
 
 /**
  * Generic API call function with proper error handling
+ * Now calls Next.js API routes instead of external backend directly
  */
 export async function apiCall<T = any>(
   endpoint: string,
@@ -28,27 +26,15 @@ export async function apiCall<T = any>(
   data?: any
 ): Promise<ApiResponse<T>> {
   try {
-    // Only force HTTPS for production endpoints, not localhost
-    let finalEndpoint = endpoint;
-    if (
-      typeof window !== 'undefined' &&
-      window.location.hostname !== 'localhost' &&
-      finalEndpoint.startsWith('http:')
-    ) {
-      finalEndpoint = finalEndpoint.replace('http:', 'https:');
-    }
-    
-    const response = await fetch(finalEndpoint, {
+    const response = await fetch(endpoint, {
       method,
       headers: {
         'Content-Type': 'application/json',
-        'X-API-Key': API_KEY
       },
-      mode: 'cors',
       body: data ? JSON.stringify(data) : undefined,
-      credentials: 'include', 
     });
     
+        
     // Handle non-JSON responses
     let result;
     const contentType = response.headers.get('content-type');
@@ -60,10 +46,10 @@ export async function apiCall<T = any>(
     }
     
     if (!response.ok) {
-      // Only log errors in development
+      // In production, suppress detailed error logging for security
       if (process.env.NODE_ENV === 'development') {
         console.error('API Error:', {
-          endpoint: finalEndpoint,
+          endpoint,
           status: response.status,
           statusText: response.statusText,
           result
@@ -79,7 +65,7 @@ export async function apiCall<T = any>(
     
     return result;
   } catch (error: any) {
-    // Only log errors in development
+    // In production, suppress detailed error logging for security
     if (process.env.NODE_ENV === 'development') {
       console.error('Network Error:', error);
     }
@@ -93,6 +79,7 @@ export async function apiCall<T = any>(
 
 /**
  * Send contact form API call
+ * Now uses Next.js API route for better security
  */
 export async function sendContactForm(data: {
   name: string;
@@ -104,25 +91,11 @@ export async function sendContactForm(data: {
 
 /**
  * Subscribe to newsletter API call
+ * Now uses Next.js API route for better security
  */
 export async function subscribeNewsletter(data: {
   email: string;
   name?: string;
 }): Promise<ApiResponse> {
-  // Validate email format
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!data.email || !emailRegex.test(data.email)) {
-    return {
-      success: false,
-      message: 'Please enter a valid email address.'
-    };
-  }
-  
-  // Clean the data
-  const cleanData = {
-    email: data.email.trim().toLowerCase(),
-    name: data.name?.trim() || ''
-  };
-  
-  return apiCall(API_ENDPOINTS.newsletter, 'POST', cleanData);
+  return apiCall(API_ENDPOINTS.newsletter, 'POST', data);
 }
