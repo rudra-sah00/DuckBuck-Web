@@ -14,7 +14,7 @@ export default function Reviews() {
     if (!riveCanvasRef.current) return;
 
     const riveInstance = new rive.Rive({
-      src: "./showcase.riv",
+      src: "/showcase.riv", // Use absolute path for public assets
       canvas: riveCanvasRef.current,
       autoplay: true,
       stateMachines: "Card_Hover",

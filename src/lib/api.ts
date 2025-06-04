@@ -1,7 +1,7 @@
 // API utilities for DuckBuck
 
 // API configuration - always use HTTPS for production API
-export const API_BASE_URL = 'https://duckbuck-api-814867453885.asia-southeast1.run.app';
+export const API_BASE_URL = 'http://localhost:8080';
 
 export const API_ENDPOINTS = {
   contact: `${API_BASE_URL}/api/v1/contact/submit`,
@@ -28,18 +28,24 @@ export async function apiCall<T = any>(
   data?: any
 ): Promise<ApiResponse<T>> {
   try {
-    let secureEndpoint = endpoint;
-    if (secureEndpoint.startsWith('http:')) {
-      secureEndpoint = secureEndpoint.replace('http:', 'https:');
+    // Only force HTTPS for production endpoints, not localhost
+    let finalEndpoint = endpoint;
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      finalEndpoint.startsWith('http:')
+    ) {
+      finalEndpoint = finalEndpoint.replace('http:', 'https:');
     }
-    const response = await fetch(secureEndpoint, {
+    const response = await fetch(finalEndpoint, {
       method,
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': API_KEY
+        'X-API-Key': API_KEY
       },
       mode: 'cors',
       body: data ? JSON.stringify(data) : undefined,
+      credentials: 'include', 
     });
     const result = await response.json();
     if (!response.ok) {

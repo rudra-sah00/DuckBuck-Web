@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, memo, useCallback } from 'react';
 import Link from 'next/link';
 import { Instagram, MapPin, CheckCircle, Mail, Heart, Linkedin } from 'lucide-react';
 import { motion, LazyMotion, domAnimation, m, AnimatePresence } from 'framer-motion';
-import Spline from '@splinetool/react-spline';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { subscribeNewsletter } from '@/lib/api';
 
@@ -163,6 +163,9 @@ const EmailSection = memo(({
   </motion.div>
 ));
 EmailSection.displayName = 'EmailSection';
+
+// Lazy-load Spline only on the client to avoid multiple Three.js instances
+const Spline = dynamic(() => import('@splinetool/react-spline'), { ssr: false });
 
 // --- Footer Main Component ---
 function Footer() {
