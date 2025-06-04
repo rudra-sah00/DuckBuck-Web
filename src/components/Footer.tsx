@@ -165,7 +165,7 @@ const EmailSection = memo(({
 EmailSection.displayName = 'EmailSection';
 
 // Lazy-load Spline only on the client to avoid multiple Three.js instances
-const Spline = dynamic(() => import('@splinetool/react-spline').then(mod => mod.default), { ssr: false });
+const SplineWrapper = dynamic(() => import('./SplineWrapper'), { ssr: false });
 
 // --- Footer Main Component ---
 function Footer() {
@@ -198,7 +198,7 @@ function Footer() {
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {!isMobile && (
         <div className="absolute inset-0" style={{ opacity: splineLoaded ? 0.6 : 0, transition: 'opacity 1s ease-in-out' }}>
-          <Spline scene="/footer.splinecode" onLoad={() => setSplineLoaded(true)} />
+          <SplineWrapper scene="/footer.splinecode" onLoad={() => setSplineLoaded(true)} />
         </div>
       )}
       <div 
@@ -290,13 +290,18 @@ function Footer() {
                   const form = e.currentTarget;
                   const email = form.newsletterEmail.value;
                   if (email && /^[^\s@]+@[^"\s]+\.[^\s@]+$/.test(email)) {
-                    const res = await subscribeNewsletter({ email });
-                    setNewsletterLoading(false);
-                    if (res && (res.success || res.status === 'success')) {
-                      setNewsletterSuccess(true);
-                      form.reset();
-                    } else {
-                      setNewsletterError(res?.message || 'Subscription failed. Please try again.');
+                    try {
+                      const res = await subscribeNewsletter({ email });
+                      setNewsletterLoading(false);
+                      if (res && (res.success || res.status === 'success')) {
+                        setNewsletterSuccess(true);
+                        form.reset();
+                      } else {
+                        setNewsletterError('Please try again');
+                      }
+                    } catch (error) {
+                      setNewsletterLoading(false);
+                      setNewsletterError('Please try again');
                     }
                   } else {
                     setNewsletterLoading(false);
